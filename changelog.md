@@ -1,3 +1,6 @@
+# 1.0.0-alpha.3
+- Fixed shiny percent label scaling on level info not being relative to non-shiny percent label scale 
+
 # 1.0.0-alpha.2
 - Fixed Shiny Collected text not showing up on level completion
 - Some Refactors

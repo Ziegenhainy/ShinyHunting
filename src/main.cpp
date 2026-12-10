@@ -105,6 +105,10 @@ const char* levelSearchShinies[] = {
 
 #include <Geode/modify/LevelPage.hpp>
 class $modify(HookedLevelPage, LevelPage) {
+	struct Fields {
+		float m_ogPercentSize = 0.0;
+	};
+
 	void updateDynamicPage(GJGameLevel* level) {
 		LevelPage::updateDynamicPage(level);
 		
@@ -113,7 +117,7 @@ class $modify(HookedLevelPage, LevelPage) {
 		if (shinyCompletions.contains(level->m_levelID)) {
 			m_normalProgressBar->setColor({ 230, 194, 15 }); 
 			m_normalProgressLabel->setFntFile("goldFont.fnt");
-			m_normalProgressLabel->setScale(0.65);
+			m_normalProgressLabel->setScale(m_fields->m_ogPercentSize ? m_fields->m_ogPercentSize * 1.25 : (m_fields->m_ogPercentSize = m_normalProgressLabel->getScale()) * 1.25);
 			for (int i = 0; i < 12; i++) {
 				if (isSpriteFrameName(m_difficultySprite, mainLevelNormals[i])) {
 					m_difficultySprite->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName(mainLevelShinies[i]));
@@ -121,10 +125,10 @@ class $modify(HookedLevelPage, LevelPage) {
 				}
 			}
 		}
-		else {
+		else if (m_fields->m_ogPercentSize) {
 			m_normalProgressBar->setColor({ 0, 255, 0 }); 
 			m_normalProgressLabel->setFntFile("bigFont.fnt");
-			m_normalProgressLabel->setScale(0.5);
+			m_normalProgressLabel->setScale(m_fields->m_ogPercentSize);
 		}
 	}
 };
@@ -149,6 +153,10 @@ class $modify(HookedLevelCell, LevelCell) {
 
 #include <Geode/modify/LevelInfoLayer.hpp>
 class $modify(HookedLevelInfoLayer, LevelInfoLayer) {
+	struct Fields {
+		float m_ogPercentSize = 0.0;
+	};
+
 	void shinyCheck(GJGameLevel* level) {
 		
 		if (shinyCompletions.contains(level->m_levelID)) {
@@ -164,7 +172,7 @@ class $modify(HookedLevelInfoLayer, LevelInfoLayer) {
 			auto normalPercentLabel = static_cast<CCLabelBMFont*>(getChildByID("normal-mode-percentage"));
 			if (normalPercentLabel == nullptr) return;
 			normalPercentLabel->setFntFile("goldFont.fnt");
-			normalPercentLabel->setScale(0.5);
+			normalPercentLabel->setScale(m_fields->m_ogPercentSize ? m_fields->m_ogPercentSize * 1.25 : (m_fields->m_ogPercentSize = normalPercentLabel->getScale()) * 1.25);
 		}
 	}
 
