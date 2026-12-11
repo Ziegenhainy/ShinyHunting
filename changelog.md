@@ -1,3 +1,6 @@
+# 1.0.0-alpha.5
+- Basic Noclip Detection
+
 # 1.0.0-alpha.4
 - Fixed being able to get a free chain by exiting practice mode or switching a startpos after 50%
 

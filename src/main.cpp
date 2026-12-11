@@ -14,6 +14,11 @@
 #include <Geode/Geode.hpp>
 #include <Geode/binding/GameToolbox.hpp>
 
+/*
+Hook levelBrowserLayer with a bool if its a shinyRequest
+Make GJSearchObject and fill it with ids from save file
+Override functions and call loadPage with searchobject and stuff
+*/
 using namespace geode::prelude;
 
 auto shinyCompletions = Mod::get()->getSavedValue<std::unordered_set<int>>("shiny-completions");
@@ -193,9 +198,14 @@ class $modify(HookedLevelInfoLayer, LevelInfoLayer) {
 
 #include <Geode/modify/PlayLayer.hpp>
 class $modify(HookedPlayLayer, PlayLayer) {
+	static void onModify(auto& self) {
+		self.setHookPriorityPre("PlayLayer::destroyPlayer", Priority::First);
+	}
+
 	void checkLegalAttempt() {
 		m_fields->m_legalAttempt = 
-			!m_isPracticeMode 
+			m_fields->m_legalAttempt
+			&& !m_isPracticeMode 
 			&& !m_fields->m_practiceSwitched
 			&& !m_isTestMode
 			&& !m_ignoreDamage
@@ -257,9 +267,26 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		// m_fields->m_shinyAttempt = true; // DEBUG ALWAYS SHINY 
 		m_fields->m_debugShinyLabel->setText(fmt::format("Shiny: {}\n{}\n{} in 8192", m_fields->m_shinyAttempt, shinyPull, m_fields->m_odds));
 		m_fields->m_shinyEffect->setVisible(m_fields->m_shinyAttempt);
+		m_fields->m_legalAttempt = true;
 
 		PlayLayer::resetLevel();
 		m_fields->m_previousStartProgress = m_gameState.m_currentProgress;
+	}
+
+	void destroyPlayer(PlayerObject* player, GameObject* object) {		
+		PlayLayer::destroyPlayer(player, object);
+		if (!player->m_isDead 
+			&& m_anticheatSpike != object 
+			&& !m_levelEndAnimationStarted 
+			&& m_fields->m_legalAttempt) 
+			m_fields->m_legalAttempt = false; 
+	}
+
+	void postUpdate(float dt) {
+		PlayLayer::postUpdate(dt);
+		if (m_ignoreDamage && m_fields->m_legalAttempt) {
+			m_fields->m_legalAttempt = false;
+		}
 	}
 
 	void levelComplete() {
