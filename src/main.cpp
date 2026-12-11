@@ -196,9 +196,11 @@ class $modify(HookedPlayLayer, PlayLayer) {
 	void checkLegalAttempt() {
 		m_fields->m_legalAttempt = 
 			!m_isPracticeMode 
+			&& !m_fields->m_practiceSwitched
 			&& !m_isTestMode
 			&& !m_ignoreDamage
 			&& !m_isPlatformer // idk how this would work yet, sort of a weird case
+			&& !m_fields->m_previousStartProgress
 			&& m_level->m_levelType != GJLevelType::Editor;
 	}
 
@@ -208,6 +210,8 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		float m_odds = 1.f;
 		bool m_shinyAttempt = false;
 		bool m_legalAttempt = false;
+		bool m_practiceSwitched = false;
+		int m_previousStartProgress = 0.0;
 	};
 	
 	bool init(GJGameLevel* level, bool dontCreateObjects) {
@@ -239,7 +243,8 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		log::debug("resetting with %% of {}", getCurrentPercent());
 		
 		checkLegalAttempt();
-		
+		m_fields->m_practiceSwitched = false;
+
 		m_fields->m_odds = getCurrentPercent() >= 50 && m_fields->m_legalAttempt
 			? m_fields->m_odds * (1.3 + (getCurrentPercent()-50) / 50 * 0.7)
 			: 1.0;
@@ -254,6 +259,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		m_fields->m_shinyEffect->setVisible(m_fields->m_shinyAttempt);
 
 		PlayLayer::resetLevel();
+		m_fields->m_previousStartProgress = m_gameState.m_currentProgress;
 	}
 
 	void levelComplete() {
@@ -290,6 +296,11 @@ class $modify(HookedPlayLayer, PlayLayer) {
 			return;
 		}
 		PlayLayer::updateColor(color, fadeTime, colorID, blending, opacity, copyHSV, colorIDToCopy, copyOpacity, callerObject, unk1, unk2);		
+	}
+
+	void togglePracticeMode(bool practiceMode) {
+		m_fields->m_practiceSwitched = true;
+		PlayLayer::togglePracticeMode(practiceMode);
 	}
 };
 

@@ -1,3 +1,6 @@
+# 1.0.0-alpha.4
+- Fixed being able to get a free chain by exiting practice mode or switching a startpos after 50%
+
 # 1.0.0-alpha.3
 - Fixed shiny percent label scaling on level info not being relative to non-shiny percent label scale 
 
