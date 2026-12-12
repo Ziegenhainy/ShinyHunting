@@ -527,6 +527,8 @@ class $modify(HookedLevelSearchLayer, LevelSearchLayer) {
 		
 		otherFilterMenu->addChild(shinySearchBtn);
 
+		otherFilterMenu->updateLayout();
+
 		return true;
 	}
 

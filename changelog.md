@@ -1,3 +1,6 @@
+# 1.0.0-alpha.9
+- Fixed shiny search button not showing in the correct spot
+
 # 1.0.0-alpha.8
 - Fixed shiny count on profile duplicating on refresh
 
