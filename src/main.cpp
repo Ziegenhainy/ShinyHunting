@@ -6,6 +6,7 @@
 #include "Geode/cocos/platform/win32/CCGL.h"
 #include "Geode/cocos/sprite_nodes/CCSpriteFrameCache.h"
 #include "Geode/loader/ModEvent.hpp"
+#include "Geode/loader/Priority.hpp"
 #include "Geode/modify/Modify.hpp"
 #include "Geode/ui/BasedButtonSprite.hpp"
 #include "Geode/ui/Label.hpp"
@@ -186,10 +187,14 @@ const char* levelSearchShinies[] = {
 
 #include <Geode/modify/ProfilePage.hpp>
 class $modify(HookedProfilePage, ProfilePage) {
-	void getUserInfoFinished(GJUserScore* score) {
-		ProfilePage::getUserInfoFinished(score);
+	struct Fields {
+		bool m_shinyStatsAdded = false;
+	};
 
-		if (!m_ownProfile) return;
+	void loadPageFromUserInfo(GJUserScore* score) {
+		ProfilePage::loadPageFromUserInfo(score);
+
+		if (!m_ownProfile || m_fields->m_shinyStatsAdded) return;
 
 		auto statsMenu = m_mainLayer->getChildByID("stats-menu");
 		
@@ -203,14 +208,20 @@ class $modify(HookedProfilePage, ProfilePage) {
 
 		ShinyCountContainer->addChild(shinyCount);
 		shinyCount->setScale(0.6);
+
+		ShinyCountContainer->setID("shiny-count-container"_spr);
+		shinyIcon->setID("shiny-icon"_spr);
+
 		ShinyCountContainer->setScaledContentSize(shinyCount->getScaledContentSize());
 		shinyCount->setAnchorPoint({0.f, 0.f});
 		
 		
-		statsMenu->addChild(ShinyCountContainer);
-		statsMenu->addChild(shinyIcon);
+		statsMenu->addChild(ShinyCountContainer, 1);
+		statsMenu->addChild(shinyIcon, 1);
 
 		statsMenu->updateLayout();
+
+		m_fields->m_shinyStatsAdded = true;
 	}
 };
 

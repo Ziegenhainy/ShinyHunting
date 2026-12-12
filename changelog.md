@@ -1,3 +1,6 @@
+# 1.0.0-alpha.8
+- Fixed shiny count on profile duplicating on refresh
+
 # 1.0.0-alpha.7
 - Fixed Crash when changing pulse triggers in the editor
 
