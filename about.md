@@ -19,13 +19,13 @@ You can check your *current chain odds* by pausing the game, to see if you broke
 ## SPECIAL SHINY GRAPHICS!!!  
 Every Level difficulty has its own custom shiny sprite once you beat it \(Even NA and Auto!\)  
 You might've seen some of the difficulties from the mod icon, but there are a ton more to collect!  
+You can also search through your shinies to show off your collection, and view your total amount of shinies on your profile!
 
 Inspired by npesta, who made a [google doc](https://docs.google.com/document/d/1CQKV2jSBxbg5Md8Ocjm1k0LHs5cyBAOExJ1lTvrxBZ8/edit?usp=sharing) about this exact idea  
 Right now, this mod is offline-only, but online features are planned!
 
 ### PLANNED FEATURES
-* Shiny count on profiles  
-* Search through your collected shinies to show off  
+* Shiny count on online profiles
 * More Visual and Ear candy for shinies  
 * Shiny Leaderboard for levels, to see who collected the shiny for that level  
 * Shiny Leaderboard for most difficult shinies collected  

@@ -1,3 +1,8 @@
+# 1.0.0-alpha.6
+- Added Button to search for collected Shinies
+- Added stat to local profile with shiny count
+- Some Refactors
+
 # 1.0.0-alpha.5
 - Basic Noclip Detection
 

@@ -1,27 +1,103 @@
+#include "Geode/cocos/CCDirector.h"
 #include "Geode/cocos/base_nodes/CCNode.h"
 #include "Geode/cocos/cocoa/CCGeometry.h"
 #include "Geode/cocos/label_nodes/CCLabelBMFont.h"
 #include "Geode/cocos/particle_nodes/CCParticleSystemQuad.h"
 #include "Geode/cocos/platform/win32/CCGL.h"
 #include "Geode/cocos/sprite_nodes/CCSpriteFrameCache.h"
+#include "Geode/loader/ModEvent.hpp"
 #include "Geode/modify/Modify.hpp"
+#include "Geode/ui/BasedButtonSprite.hpp"
 #include "Geode/ui/Label.hpp"
+#include "Geode/ui/Layout.hpp"
 #include "Geode/utils/ColorCode.hpp"
 #include "Geode/utils/SeedValue.hpp"
 #include "Geode/utils/cocos.hpp"
 #include "ccTypes.h"
 #include <Geode/Enums.hpp>
 #include <Geode/Geode.hpp>
+#include <Geode/Result.hpp>
+#include <Geode/binding/CCMenuItemSpriteExtra.hpp>
+#include <Geode/binding/GJGameLevel.hpp>
 #include <Geode/binding/GameToolbox.hpp>
+#include <Geode/binding/LevelBrowserLayer.hpp>
+#include <algorithm>
+#include <string>
+#include <xmemory>
 
-/*
-Hook levelBrowserLayer with a bool if its a shinyRequest
-Make GJSearchObject and fill it with ids from save file
-Override functions and call loadPage with searchobject and stuff
-*/
 using namespace geode::prelude;
 
-auto shinyCompletions = Mod::get()->getSavedValue<std::unordered_set<int>>("shiny-completions");
+
+struct ShinyData {
+	int likes;
+	int difficulty;
+	bool rated;
+
+	bool operator==(const ShinyData other) const {
+		return (
+			likes == other.likes &&
+			difficulty == other.difficulty &&
+			rated == other.rated
+		);
+	}
+};
+
+ShinyData shinyDataFromLvl(GJGameLevel* level) {
+	ShinyData shinyData = {
+		.likes = level->m_likes,
+		.difficulty = (int) level->m_difficulty,
+		.rated = level->m_stars.value() >= 0
+	};
+	
+	return shinyData;
+}
+
+template<>
+struct matjson::Serialize<ShinyData> {
+	static Result<ShinyData> fromJson(matjson::Value const& value) {
+		GEODE_UNWRAP_INTO(int likes, value["likes"].asInt());
+        GEODE_UNWRAP_INTO(int difficulty, value["difficulty"].asInt());
+		GEODE_UNWRAP_INTO(bool rated, value["rated"].asBool());
+        return Ok(ShinyData{likes, difficulty, rated});
+    }
+	
+    static matjson::Value toJson(ShinyData const& value) {
+		auto obj = matjson::Value();
+        obj["likes"] = value.likes;
+        obj["difficulty"] = value.difficulty;
+		obj["rated"] = value.rated;
+        return obj;
+    }
+};
+
+auto shinyCompletions = Mod::get()->getSavedValue<std::unordered_map<std::string, ShinyData>>("shiny-completions-V2");
+
+void updateShinyCompletions(GJGameLevel* level) {
+	shinyCompletions.insert_or_assign(std::to_string(level->m_levelID), shinyDataFromLvl(level));
+}
+
+$on_mod(DataSaved) {
+	Mod::get()->setSavedValue("shiny-completions-V2", shinyCompletions);
+}
+
+void migrateV1toV2Save() {
+	auto shinyCompletionsOld = Mod::get()->getSavedValue<std::unordered_set<int>>("shiny-completions");
+
+	if (shinyCompletionsOld.empty()) return;
+
+	for (auto id : shinyCompletionsOld) {
+		auto level = LevelTools::getLevel(id, true);
+
+		log::debug("{}", level->m_likes);
+		shinyCompletions.insert_or_assign(std::to_string(id), shinyDataFromLvl(level));
+	}
+
+	Mod::get()->getSaveContainer().erase("shiny-completions");
+}
+
+$on_mod(Loaded) {
+	migrateV1toV2Save();
+}
 
 const char* mainLevelNormals[] = {
 	"diffIcon_00_btn_001.png",
@@ -36,6 +112,7 @@ const char* mainLevelNormals[] = {
 	"diffIcon_09_btn_001.png",
 	"diffIcon_10_btn_001.png",
 	"diffIcon_auto_btn_001.png",
+
 };
 const char* levelInfoNormals[] = {
 	"difficulty_00_btn_001.png",
@@ -108,6 +185,36 @@ const char* levelSearchShinies[] = {
 	"shiny_auto.png"_spr,
 };
 
+#include <Geode/modify/ProfilePage.hpp>
+class $modify(HookedProfilePage, ProfilePage) {
+	void getUserInfoFinished(GJUserScore* score) {
+		ProfilePage::getUserInfoFinished(score);
+
+		if (!m_ownProfile) return;
+
+		auto statsMenu = m_mainLayer->getChildByID("stats-menu");
+		
+		auto ShinyCountContainer = CCNode::create();
+
+		auto shinyCount = Label::create(std::to_string(shinyCompletions.size()), "bigFont.fnt");
+		auto shinyIcon = CCSprite::createWithSpriteFrameName("shiny_count_icon.png"_spr);
+		
+		
+		ShinyCountContainer->setLayoutOptions(AxisLayoutOptions::create());
+
+		ShinyCountContainer->addChild(shinyCount);
+		shinyCount->setScale(0.6);
+		ShinyCountContainer->setScaledContentSize(shinyCount->getScaledContentSize());
+		shinyCount->setAnchorPoint({0.f, 0.f});
+		
+		
+		statsMenu->addChild(ShinyCountContainer);
+		statsMenu->addChild(shinyIcon);
+
+		statsMenu->updateLayout();
+	}
+};
+
 #include <Geode/modify/LevelPage.hpp>
 class $modify(HookedLevelPage, LevelPage) {
 	struct Fields {
@@ -119,7 +226,7 @@ class $modify(HookedLevelPage, LevelPage) {
 		
 		log::info("{}", level->m_levelID);
 		if (level == nullptr) return;
-		if (shinyCompletions.contains(level->m_levelID)) {
+		if (shinyCompletions.contains(std::to_string(level->m_levelID))) {
 			m_normalProgressBar->setColor({ 230, 194, 15 }); 
 			m_normalProgressLabel->setFntFile("goldFont.fnt");
 			m_normalProgressLabel->setScale(m_fields->m_ogPercentSize ? m_fields->m_ogPercentSize * 1.25 : (m_fields->m_ogPercentSize = m_normalProgressLabel->getScale()) * 1.25);
@@ -143,9 +250,11 @@ class $modify(HookedLevelCell, LevelCell) {
 	void loadFromLevel(GJGameLevel* level) {
 		LevelCell::loadFromLevel(level);
 
-		if (shinyCompletions.contains(level->m_levelID)) {
+		if (shinyCompletions.contains(std::to_string(level->m_levelID))) {
+			// updateShinyCompletions(level);
 			auto difficultySprite = static_cast<CCSprite*>(m_mainLayer->getChildByID("difficulty-container")->getChildByID("difficulty-sprite"));
 			if (difficultySprite == nullptr) return;
+			
 			for (int i = 0; i < 12; i++) {
 				if (isSpriteFrameName(difficultySprite, levelSearchNormals[i])) {
 					difficultySprite->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName(levelSearchShinies[i]));
@@ -164,7 +273,8 @@ class $modify(HookedLevelInfoLayer, LevelInfoLayer) {
 
 	void shinyCheck(GJGameLevel* level) {
 		
-		if (shinyCompletions.contains(level->m_levelID)) {
+		if (shinyCompletions.contains(std::to_string(level->m_levelID))) {
+			updateShinyCompletions(level);
 			for (int i = 0; i < 12; i++) {
 				if (m_difficultySprite != nullptr && isSpriteFrameName(m_difficultySprite, levelInfoNormals[i])) {
 					m_difficultySprite->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName(levelInfoShinies[i]));
@@ -296,8 +406,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		checkLegalAttempt();
 		if (!m_fields->m_shinyAttempt || !m_fields->m_legalAttempt) return;
 		
-		shinyCompletions.insert(m_level->m_levelID.value());
-		Mod::get()->setSavedValue("shiny-completions", shinyCompletions);
+		updateShinyCompletions(m_level);
 	}
 
 	void showCompleteText() {
@@ -382,5 +491,62 @@ class $modify(HookedEndLevelLayer, EndLevelLayer) {
 		static_cast<CCSprite*>(background->getChildByID("right-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_side_001.png"_spr));
 		static_cast<CCSprite*>(background->getChildByID("top-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_top_001.png"_spr));
 		static_cast<CCSprite*>(background->getChildByID("bottom-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_bottom_001.png"_spr));
+	}
+};
+
+#include <Geode/modify/LevelSearchLayer.hpp>
+class $modify(HookedLevelSearchLayer, LevelSearchLayer) {
+	bool init(int type) {
+		if (!LevelSearchLayer::init(type)) return false;
+		
+		auto spr = CircleButtonSprite::createWithSpriteFrameName(
+			"shiny_search_icon.png"_spr,
+			1.0f,
+			CircleBaseColor::Green,
+			CircleBaseSize::Small);
+		
+		auto shinySearchBtn = CCMenuItemExt::createSpriteExtra(
+			spr, 
+			[this](CCMenuItemSpriteExtra*){
+				shinySearch();
+			}
+		);
+		
+		auto otherFilterMenu = getChildByID("other-filter-menu");
+		
+		otherFilterMenu->addChild(shinySearchBtn);
+
+		return true;
+	}
+
+	void shinySearch() {
+		std::string searchQuery;
+		
+		std::vector<std::pair<int, std::string>> shiniesList;
+		
+		for (auto & [id, shinyData] : shinyCompletions) {
+			if (id.length() < 3) continue;
+			shiniesList.push_back(std::pair<int, std::string>(shinyData.likes, id));
+			log::debug("{}", shinyData.likes);
+		}
+		std::sort(shiniesList.begin(), shiniesList.end(), [](auto &left, auto &right) {
+			return left.first > right.first;
+		});
+
+		for (auto pair : shiniesList) {
+			searchQuery += pair.second + ",";
+		}
+		
+		if (!searchQuery.empty()) {
+			searchQuery.pop_back();
+		}
+		searchQuery += "&gameVersion=22";
+
+		auto gjSearchObj = GJSearchObject::create(SearchType::Type19, searchQuery);
+		auto listLayer = LevelBrowserLayer::create(gjSearchObj);
+		auto listLayerScene = CCScene::create();
+		listLayerScene->addChild(listLayer);
+		auto transition = CCTransitionFade::create(0.5, listLayerScene);
+		CCDirector::sharedDirector()->pushScene(transition);
 	}
 };
