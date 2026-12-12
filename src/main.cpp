@@ -14,6 +14,7 @@
 #include "Geode/utils/ColorCode.hpp"
 #include "Geode/utils/SeedValue.hpp"
 #include "Geode/utils/cocos.hpp"
+#include "Geode/utils/random.hpp"
 #include "ccTypes.h"
 #include <Geode/Enums.hpp>
 #include <Geode/Geode.hpp>
@@ -23,6 +24,7 @@
 #include <Geode/binding/GameToolbox.hpp>
 #include <Geode/binding/LevelBrowserLayer.hpp>
 #include <algorithm>
+#include <fmt/format.h>
 #include <string>
 
 using namespace geode::prelude;
@@ -229,14 +231,41 @@ class $modify(HookedProfilePage, ProfilePage) {
 class $modify(HookedLevelPage, LevelPage) {
 	struct Fields {
 		float m_ogPercentSize = 0.0;
+		CCMenuItemSpriteExtra* m_shinyPlayBtn;
 	};
+
+	bool init(GJGameLevel* level) {
+		if (!LevelPage::init(level)) return false;
+		
+		auto shinyPlaySprite = CircleButtonSprite::createWithSpriteFrameName(
+			"shiny_play.png"_spr,
+			1.f,
+			CircleBaseColor::Green,
+			CircleBaseSize::Small
+		);
+
+		auto shinyPlayBtn = CCMenuItemExt::createSpriteExtra(
+			shinyPlaySprite, 
+			[this](CCMenuItemSpriteExtra*){
+				m_level->setUserFlag("shiny-replay"_spr);
+				onPlay(this);
+			}
+		);
+		
+		m_levelMenu->addChild(shinyPlayBtn);
+		shinyPlayBtn->setPosition(190, 0);
+		
+		m_fields->m_shinyPlayBtn = shinyPlayBtn;
+		m_fields->m_shinyPlayBtn->setVisible(false);
+		return true;
+	}
 
 	void updateDynamicPage(GJGameLevel* level) {
 		LevelPage::updateDynamicPage(level);
-		
 		log::info("{}", level->m_levelID);
 		if (level == nullptr) return;
 		if (shinyCompletions.contains(std::to_string(level->m_levelID))) {
+			m_fields->m_shinyPlayBtn->setVisible(true);
 			m_normalProgressBar->setColor({ 230, 194, 15 }); 
 			m_normalProgressLabel->setFntFile("goldFont.fnt");
 			m_normalProgressLabel->setScale(m_fields->m_ogPercentSize ? m_fields->m_ogPercentSize * 1.25 : (m_fields->m_ogPercentSize = m_normalProgressLabel->getScale()) * 1.25);
@@ -248,6 +277,7 @@ class $modify(HookedLevelPage, LevelPage) {
 			}
 		}
 		else if (m_fields->m_ogPercentSize) {
+			m_fields->m_shinyPlayBtn->setVisible(false);
 			m_normalProgressBar->setColor({ 0, 255, 0 }); 
 			m_normalProgressLabel->setFntFile("bigFont.fnt");
 			m_normalProgressLabel->setScale(m_fields->m_ogPercentSize);
@@ -278,27 +308,50 @@ class $modify(HookedLevelCell, LevelCell) {
 #include <Geode/modify/LevelInfoLayer.hpp>
 class $modify(HookedLevelInfoLayer, LevelInfoLayer) {
 	struct Fields {
+		CCMenuItemSpriteExtra* m_shinyPlayBtn;
 		float m_ogPercentSize = 0.0;
 	};
 
 	void shinyCheck(GJGameLevel* level) {
 		
-		if (shinyCompletions.contains(std::to_string(level->m_levelID))) {
-			updateShinyCompletions(level);
-			for (int i = 0; i < 12; i++) {
-				if (m_difficultySprite != nullptr && isSpriteFrameName(m_difficultySprite, levelInfoNormals[i])) {
-					m_difficultySprite->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName(levelInfoShinies[i]));
-					break;
+		if (!shinyCompletions.contains(std::to_string(level->m_levelID))) return;
+		
+		updateShinyCompletions(level);
+		if (!m_fields->m_shinyPlayBtn) {
+			auto shinyPlaySprite = CircleButtonSprite::createWithSpriteFrameName(
+				"shiny_play.png"_spr,
+				1.f,
+				CircleBaseColor::Green,
+				CircleBaseSize::Small
+			);
+
+			auto shinyPlayBtn = CCMenuItemExt::createSpriteExtra(
+				shinyPlaySprite, 
+				[this](CCMenuItemSpriteExtra*){
+					m_level->setUserFlag("shiny-replay"_spr);
+					onPlay(this);
 				}
-			}
-			auto normalModeBar = getChildByID("normal-mode-bar");
-			if (normalModeBar != nullptr)
-				static_cast<CCSprite*>(normalModeBar->getChildByIndex(0))->setColor({ 230, 194, 15 }); 
-			auto normalPercentLabel = static_cast<CCLabelBMFont*>(getChildByID("normal-mode-percentage"));
-			if (normalPercentLabel == nullptr) return;
-			normalPercentLabel->setFntFile("goldFont.fnt");
-			normalPercentLabel->setScale(m_fields->m_ogPercentSize ? m_fields->m_ogPercentSize * 1.25 : (m_fields->m_ogPercentSize = normalPercentLabel->getScale()) * 1.25);
+			);
+			
+			m_playBtnMenu->addChild(shinyPlayBtn);
+			shinyPlayBtn->setPosition(m_playSprite->getPositionX() + 20, m_playSprite->getPositionY());
+			m_fields->m_shinyPlayBtn = shinyPlayBtn;
 		}
+
+		for (int i = 0; i < 12; i++) {
+			if (m_difficultySprite != nullptr && isSpriteFrameName(m_difficultySprite, levelInfoNormals[i])) {
+				m_difficultySprite->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName(levelInfoShinies[i]));
+				break;
+			}
+		}
+		auto normalModeBar = getChildByID("normal-mode-bar");
+		if (normalModeBar != nullptr)
+			static_cast<CCSprite*>(normalModeBar->getChildByIndex(0))->setColor({ 230, 194, 15 }); 
+		auto normalPercentLabel = static_cast<CCLabelBMFont*>(getChildByID("normal-mode-percentage"));
+		if (normalPercentLabel == nullptr) return;
+		normalPercentLabel->setFntFile("goldFont.fnt");
+		normalPercentLabel->setScale(m_fields->m_ogPercentSize ? m_fields->m_ogPercentSize * 1.25 : (m_fields->m_ogPercentSize = normalPercentLabel->getScale()) * 1.25);
+	
 	}
 
 	bool init(GJGameLevel* level, bool challenge) {
@@ -325,6 +378,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 	void checkLegalAttempt() {
 		m_fields->m_legalAttempt = 
 			m_fields->m_legalAttempt
+			&& !m_fields->m_shinyReplay
 			&& !m_isPracticeMode 
 			&& !m_fields->m_practiceSwitched
 			&& !m_isTestMode
@@ -335,25 +389,40 @@ class $modify(HookedPlayLayer, PlayLayer) {
 	}
 
 	struct Fields {
+		random::Generator m_generator = random::Generator();
 		CCNode* m_shinyEffect = CCNode::create();
 		Label* m_debugShinyLabel = Label::create("Hello!", "chatFont.fnt");
+		Label* m_oddsLabel = Label::create("1 in 8192", "chatFont.fnt");
 		float m_odds = 1.f;
 		bool m_shinyAttempt = false;
 		bool m_legalAttempt = false;
 		bool m_practiceSwitched = false;
+		bool m_shinyReplay = false;
 		int m_previousStartProgress = 0.0;
+		int m_cooldownProgress = 2400;
 	};
 	
+	float getHueShiftForLevel() {
+		m_fields->m_generator.seed(m_level->m_levelID);
+		return m_fields->m_generator.generate<float>(90, 270);
+	}
+
 	bool init(GJGameLevel* level, bool dontCreateObjects) {
+
+		if (level->getUserFlag("shiny-replay"_spr)) {
+			m_fields->m_shinyReplay = true;
+			level->setUserFlag("shiny-replay"_spr, false);
+		}
+
 		if (!PlayLayer::init(level, dontCreateObjects)) return false;
 		auto shinyTint = CCLayerColor::create();
 		auto shinyParticles = GameToolbox::particleFromString("1000a-1a1a0.3a200a90a90a10a0a500a500a0a0a0a0a0a0a4a2a360a0a1a0a0.886275a0a0a0a1a0a1a1a0a0a0a0a0a0a0a0a1a0a0a0a0a0a0a0a0a0a0a0a0a2a1a0a0a0a4a0a0a0a0a0a0a0a0a0a0a0a0a0a0", CCParticleSystemQuad::create(), false);
 		this->addChild(m_fields->m_shinyEffect);
 
 		m_fields->m_shinyEffect->setID("shiny-effect"_spr);
-		m_fields->m_shinyEffect->setVisible(false);
-		m_fields->m_shinyEffect->setZOrder(1);
-
+		m_fields->m_shinyEffect->setVisible(m_fields->m_shinyReplay);
+		m_fields->m_shinyEffect->setZOrder(9);
+		
 		m_fields->m_shinyEffect->addChild(shinyParticles);
 		m_fields->m_shinyEffect->addChild(shinyTint);
 
@@ -364,8 +433,17 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		shinyTint->setOpacity(255);
 		shinyTint->setBlendFunc(ccBlendFunc(GL_DST_COLOR,GL_ONE_MINUS_SRC_ALPHA));
 		m_fields->m_debugShinyLabel->setAnchorPoint({0.f, 0.f});
+		m_fields->m_debugShinyLabel->setZOrder(10);
+
+		m_fields->m_oddsLabel->setAnchorPoint({0.f, 0.f});
+		m_fields->m_oddsLabel->setScale(0.75);
+		m_fields->m_oddsLabel->setOpacity(64);
+		m_fields->m_oddsLabel->setZOrder(10);
+		m_fields->m_oddsLabel->setVisible(Mod::get()->getSettingValue<bool>("show-odds-ingame"));
+
 		m_fields->m_debugShinyLabel->setVisible(false); // DEBUG INFO
 		this->addChild(m_fields->m_debugShinyLabel);
+		this->addChild(m_fields->m_oddsLabel);
 		return true;
 	}
 	
@@ -375,19 +453,29 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		checkLegalAttempt();
 		m_fields->m_practiceSwitched = false;
 
-		m_fields->m_odds = getCurrentPercent() >= 50 && m_fields->m_legalAttempt
-			? m_fields->m_odds * (1.3 + (getCurrentPercent()-50) / 50 * 0.7)
+		m_fields->m_odds = getCurrentPercent() >= 30 && m_fields->m_legalAttempt
+			? (
+				getCurrentPercent() >= 50 
+				? m_fields->m_odds * (1.3 + (getCurrentPercent()-50) / 50 * 0.7)
+				: m_fields->m_odds /= 10)
 			: 1.0;
 		if (m_fields->m_odds > 1024.f) m_fields->m_odds = 1024.f;
+		if (m_fields->m_odds < 1.f) m_fields->m_odds = 1.f;
 		
-		auto shinyPull = m_gameState.m_currentProgress >= 2400 && m_fields->m_legalAttempt
-			? static_cast<float>(rand()) / static_cast<float>(RAND_MAX) * 8192.f
-			: RAND_MAX;
+		float shinyPull = INFINITY;
+		if (m_gameState.m_currentProgress >= m_fields->m_cooldownProgress && m_fields->m_legalAttempt) {
+			shinyPull = random::generate<float>(0.f, 8192.f);
+			m_fields->m_cooldownProgress = random::generate<int>(1440, 3360);
+		}
+
 		m_fields->m_shinyAttempt = shinyPull < m_fields->m_odds;
 		// m_fields->m_shinyAttempt = true; // DEBUG ALWAYS SHINY 
-		m_fields->m_debugShinyLabel->setText(fmt::format("Shiny: {}\n{}\n{} in 8192", m_fields->m_shinyAttempt, shinyPull, m_fields->m_odds));
-		m_fields->m_shinyEffect->setVisible(m_fields->m_shinyAttempt);
+		m_fields->m_debugShinyLabel->setText(fmt::format("Shiny: {}\n{}\n{} in 8192\n{}s cooldown\n{}° shift", m_fields->m_shinyAttempt, shinyPull, m_fields->m_odds, (float) m_fields->m_cooldownProgress / 480, getHueShiftForLevel()));
+		m_fields->m_shinyEffect->setVisible(m_fields->m_shinyAttempt || m_fields->m_shinyReplay);
 		m_fields->m_legalAttempt = true;
+		m_fields->m_oddsLabel->setText(m_fields->m_odds > 1.f
+			? fmt::format("1 in {:.0f}", 8192 / m_fields->m_odds)
+			: "");
 
 		PlayLayer::resetLevel();
 		m_fields->m_previousStartProgress = m_gameState.m_currentProgress;
@@ -434,9 +522,9 @@ class $modify(HookedPlayLayer, PlayLayer) {
 	}
 
 	void updateColor(ccColor3B& color, float fadeTime, int colorID, bool blending, float opacity, ccHSVValue& copyHSV, int colorIDToCopy, bool copyOpacity, EffectGameObject* callerObject, int unk1, int unk2) {
-		if (m_fields->m_shinyAttempt) {
+		if (m_fields->m_shinyAttempt || m_fields->m_shinyReplay) {
 			Color lol = Color(color);
-			lol.applyH(180);
+			lol.applyH(getHueShiftForLevel());
 			auto lol2 = lol.to3B();
 			PlayLayer::updateColor(lol2, fadeTime, colorID, blending, opacity, copyHSV, colorIDToCopy, copyOpacity, callerObject, unk1, unk2);
 			return;
@@ -455,9 +543,9 @@ class $modify(HookedGJEffectManager, GJEffectManager) {
 
 	PulseEffectAction* runPulseEffect(int targetID, bool targetGroup, float fadeInDuration, float holdDuration, float fadeOutDuration, PulseEffectType effectType, ccColor3B targetColor, ccHSVValue targetHSV, int copyID, bool mainOnly, bool detailOnly, bool exclusive, bool legacyHSV, int uniqueID, int controlID) {
 		auto playLayer = static_cast<HookedPlayLayer*>(PlayLayer::get());
-		if (playLayer != nullptr && playLayer->m_fields->m_shinyAttempt) {
+		if (playLayer != nullptr && (playLayer->m_fields->m_shinyAttempt || playLayer->m_fields->m_shinyReplay)) {
 			Color lol = Color(targetColor);
-			lol.applyH(180);
+			lol.applyH(playLayer->getHueShiftForLevel());
 			targetColor = lol;
 		}
 		PulseEffectAction* ret = GJEffectManager::runPulseEffect(targetID, targetGroup, fadeInDuration, holdDuration, fadeOutDuration, effectType, targetColor, targetHSV, copyID, mainOnly, detailOnly, exclusive, legacyHSV, uniqueID, controlID);
@@ -477,13 +565,14 @@ class $modify(HookedPauseLayer, PauseLayer) {
 
 		Label* shinyOdds = Label::create(playLayer->m_fields->m_legalAttempt 
 			? fmt::format("1 in {:.0f} Shiny Odds", 8192 / playLayer->m_fields->m_odds)
+			: playLayer->m_fields->m_shinyReplay
+			? "1 in 1 Shiny Odds lol"
 			: "Shinies Disabled",
 			"chatFont.fnt");
 		
 		shinyOdds->setAnchorPoint({0.f, 0.f});
 		shinyOdds->setPosition(20, 0);
 		shinyOdds->setScale(0.75);
-		shinyOdds->setOpacity(64);
 		shinyOdds->setOpacity(64);
 		m_mainLayer->getChildByID("background")->addChild(shinyOdds);
 	}

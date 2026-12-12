@@ -8,7 +8,7 @@
 	},
 	"id": "ziegenhainy.shiny-hunting",
 	"name": "Shiny Hunting",
-	"version": "v1.0.0-alpha.9",
+	"version": "v1.0.0-alpha.10",
 	"developer": "Ziegenhainy",
 	"description": "Shiny hunt levels, like in pokemon!",
 	"tags": [
@@ -44,6 +44,12 @@
 			"name": "Show Shiny Odds in Pause Menu",
 			"default": true,
 			"description": "Shows current shiny odds in the pause menu, which changes based on your current chain"
+		},
+		"show-odds-ingame": {
+			"type": "bool",
+			"name": "Show Shiny Odds ingame",
+			"default": false,
+			"description": "Shows current shiny odds while playing the level, if a chain is active"
 		}
 	}
 }

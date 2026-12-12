@@ -1,3 +1,12 @@
+# 1.0.0-alpha.10
+- Added Shiny Replays
+- Added randomness to cooldown
+- Added option for in-game odds label
+- Changed Chaining to be more lenient: Dying to 30-50% divides odds by 10, instead of resetting
+- Changed Hue Shift to a random value based on level ID between 90° and 270°
+- Refactor random number generation
+- Fixed some Z order issues
+
 # 1.0.0-alpha.9
 - Fixed shiny search button not showing in the correct spot
 
