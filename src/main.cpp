@@ -443,7 +443,8 @@ class $modify(HookedPlayLayer, PlayLayer) {
 class $modify(HookedGJEffectManager, GJEffectManager) {
 
 	PulseEffectAction* runPulseEffect(int targetID, bool targetGroup, float fadeInDuration, float holdDuration, float fadeOutDuration, PulseEffectType effectType, ccColor3B targetColor, ccHSVValue targetHSV, int copyID, bool mainOnly, bool detailOnly, bool exclusive, bool legacyHSV, int uniqueID, int controlID) {
-		if (static_cast<HookedPlayLayer*>(PlayLayer::get())->m_fields->m_shinyAttempt) {
+		auto playLayer = static_cast<HookedPlayLayer*>(PlayLayer::get());
+		if (playLayer != nullptr && playLayer->m_fields->m_shinyAttempt) {
 			Color lol = Color(targetColor);
 			lol.applyH(180);
 			targetColor = lol;

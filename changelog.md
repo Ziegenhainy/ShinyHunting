@@ -1,3 +1,6 @@
+# 1.0.0-alpha.7
+- Fixed Crash when changing pulse triggers in the editor
+
 # 1.0.0-alpha.6
 - Added Button to search for collected Shinies
 - Added stat to local profile with shiny count
