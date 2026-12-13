@@ -13,7 +13,6 @@
 #include "Geode/ui/Layout.hpp"
 #include "Geode/utils/ColorCode.hpp"
 #include "Geode/utils/SeedValue.hpp"
-#include "Geode/utils/StringMap.hpp"
 #include "Geode/utils/cocos.hpp"
 #include "Geode/utils/random.hpp"
 #include "ccTypes.h"
@@ -303,7 +302,9 @@ class $modify(HookedLevelCell, LevelCell) {
 
 		if (shinyCompletions.contains(fmt::to_string(level->m_levelID.value()))) {
 			// updateShinyCompletions(level);
-			auto difficultySprite = static_cast<CCSprite*>(m_mainLayer->getChildByID("difficulty-container")->getChildByID("difficulty-sprite"));
+			auto difficultyContainer = m_mainLayer->getChildByID("difficulty-container");
+			if (difficultyContainer == nullptr) return;
+			auto difficultySprite = static_cast<CCSprite*>(difficultyContainer->getChildByID("difficulty-sprite"));
 			if (difficultySprite == nullptr) return;
 			
 			for (int i = 0; i < 12; i++) {

@@ -1,3 +1,6 @@
+# 1.0.0-alpha.12
+- Fixed Crash when opening created levels
+
 # 1.0.0-alpha.11
 - Added autohunt
 - Added Special Shiny Collected sound
