@@ -1,3 +1,8 @@
+# 1.0.0-alpha.11
+- Added autohunt
+- Added Special Shiny Collected sound
+- Added backup system to (hopefully) prevent data loss
+
 # 1.0.0-alpha.10
 - Added Shiny Replays
 - Added randomness to cooldown

@@ -24,7 +24,10 @@
 			"ShinySheet": [
 				"resources/*.png"
 			]
-		}
+		},
+		"files": [
+			"resources/*.ogg"
+		]
 	},
 	"settings": {
 		"disable-particles": {

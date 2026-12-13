@@ -13,6 +13,7 @@
 #include "Geode/ui/Layout.hpp"
 #include "Geode/utils/ColorCode.hpp"
 #include "Geode/utils/SeedValue.hpp"
+#include "Geode/utils/StringMap.hpp"
 #include "Geode/utils/cocos.hpp"
 #include "Geode/utils/random.hpp"
 #include "ccTypes.h"
@@ -20,6 +21,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/Result.hpp>
 #include <Geode/binding/CCMenuItemSpriteExtra.hpp>
+#include <Geode/binding/FMODAudioEngine.hpp>
 #include <Geode/binding/GJGameLevel.hpp>
 #include <Geode/binding/GameToolbox.hpp>
 #include <Geode/binding/LevelBrowserLayer.hpp>
@@ -72,13 +74,22 @@ struct matjson::Serialize<ShinyData> {
     }
 };
 
-auto shinyCompletions = Mod::get()->getSavedValue<std::unordered_map<std::string, ShinyData>>("shiny-completions-V2");
+// ill refactor ts into its own class later
+std::unordered_map<std::string, ShinyData> shinyCompletions;
 
 void updateShinyCompletions(GJGameLevel* level) {
 	shinyCompletions.insert_or_assign(std::to_string(level->m_levelID), shinyDataFromLvl(level));
 }
 
+$on_mod(Loaded) {
+	shinyCompletions = Mod::get()->getSavedValue<std::unordered_map<std::string, ShinyData>>("shiny-completions-V2");
+	auto shinyCompletionsBackup = Mod::get()->getSavedValue<std::unordered_map<std::string, ShinyData>>("shiny-completions-V2-backup");
+	if (shinyCompletionsBackup.size() > shinyCompletions.size())
+	shinyCompletions = std::move(shinyCompletionsBackup);
+}
+
 $on_mod(DataSaved) {
+	Mod::get()->setSavedValue("shiny-completions-V2-backup", shinyCompletions);
 	Mod::get()->setSavedValue("shiny-completions-V2", shinyCompletions);
 }
 
@@ -398,6 +409,8 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		bool m_legalAttempt = false;
 		bool m_practiceSwitched = false;
 		bool m_shinyReplay = false;
+		bool m_autohunt = false;
+		bool m_levelComplete = false;
 		int m_previousStartProgress = 0.0;
 		int m_cooldownProgress = 2400;
 	};
@@ -408,6 +421,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 	}
 
 	bool init(GJGameLevel* level, bool dontCreateObjects) {
+		updateShinyCompletions(level);
 
 		if (level->getUserFlag("shiny-replay"_spr)) {
 			m_fields->m_shinyReplay = true;
@@ -447,15 +461,20 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		return true;
 	}
 	
+	float getCurrentPercent() {
+		float ret = m_fields->m_levelComplete ? 100.f : PlayLayer::getCurrentPercent();
+
+		return ret;
+	}
+
 	void resetLevel() {
 		log::debug("resetting with %% of {}", getCurrentPercent());
 		
 		checkLegalAttempt();
 		m_fields->m_practiceSwitched = false;
 
-		m_fields->m_odds = getCurrentPercent() >= 30 && m_fields->m_legalAttempt
-			? (
-				getCurrentPercent() >= 50 
+		m_fields->m_odds = (getCurrentPercent() >= 30) && m_fields->m_legalAttempt
+			? (getCurrentPercent() >= 50
 				? m_fields->m_odds * (1.3 + (getCurrentPercent()-50) / 50 * 0.7)
 				: m_fields->m_odds /= 10)
 			: 1.0;
@@ -478,6 +497,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 			: "");
 
 		PlayLayer::resetLevel();
+		m_fields->m_levelComplete = false;
 		m_fields->m_previousStartProgress = m_gameState.m_currentProgress;
 	}
 
@@ -498,12 +518,19 @@ class $modify(HookedPlayLayer, PlayLayer) {
 	}
 
 	void levelComplete() {
+		checkLegalAttempt();
+		m_fields->m_cooldownProgress = 0;
+		m_fields->m_levelComplete = true;
+		if (!m_fields->m_shinyAttempt && m_fields->m_autohunt) {
+			resetLevel();
+			return;
+		}
 
 		PlayLayer::levelComplete();
 
-		checkLegalAttempt();
 		if (!m_fields->m_shinyAttempt || !m_fields->m_legalAttempt) return;
 		
+		FMODAudioEngine::sharedEngine()->playEffect("shiny_collected.ogg"_spr);
 		updateShinyCompletions(m_level);
 	}
 
@@ -582,7 +609,40 @@ class $modify(HookedPauseLayer, PauseLayer) {
 class $modify(HookedEndLevelLayer, EndLevelLayer) {
 	void customSetup() {
 		EndLevelLayer::customSetup();
-		if (!static_cast<HookedPlayLayer*>(m_playLayer)->m_fields->m_shinyAttempt) return;
+		auto playLayer = modify_cast<HookedPlayLayer*>(m_playLayer);
+		if (!playLayer->m_fields->m_shinyAttempt) {
+			if (!playLayer->m_fields->m_legalAttempt) return;
+
+			auto autoHuntSprite = CircleButtonSprite::createWithSpriteFrameName(
+				"shiny_autohunt.png"_spr,
+				1.f,
+				CircleBaseColor::Green,
+				CircleBaseSize::Big
+			);
+
+			CCMenuItemSpriteExtra* autoHuntBtn = CCMenuItemExt::createSpriteExtra(
+				autoHuntSprite, 
+				[this, playLayer, autoHuntBtn](CCMenuItemSpriteExtra*){
+					geode::createQuickPopup(
+						"Auto Hunt",            // title
+						"Auto Hunt will reset the level automatically when you beat it, until you get the shiny. Continue?",   // content
+						"Cancel", "Yes",      // buttons
+						[this, playLayer, autoHuntBtn](auto, bool btn2) {
+							if (btn2) {
+								playLayer->m_fields->m_autohunt = true;
+								onReplay(autoHuntBtn);
+							}
+						}
+					);
+				}
+			);
+			
+
+			auto buttonMenu = m_mainLayer->getChildByID("button-menu");
+			buttonMenu->addChild(autoHuntBtn);
+			autoHuntBtn->setPosition(0.f, buttonMenu->getChildByID("retry-button")->getPositionY());
+			return;
+		}
 
 		static_cast<CCSprite*>(m_mainLayer->getChildByID("level-complete-text"))->initWithSpriteFrameName("shiny_collected.png"_spr);
 		
