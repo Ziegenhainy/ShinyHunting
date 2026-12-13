@@ -2,6 +2,8 @@
 - Added autohunt
 - Added Special Shiny Collected sound
 - Added backup system to (hopefully) prevent data loss
+- Changed odds in-game label option default to true
+- Small Refactors
 
 # 1.0.0-alpha.10
 - Added Shiny Replays

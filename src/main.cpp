@@ -78,7 +78,7 @@ struct matjson::Serialize<ShinyData> {
 std::unordered_map<std::string, ShinyData> shinyCompletions;
 
 void updateShinyCompletions(GJGameLevel* level) {
-	shinyCompletions.insert_or_assign(std::to_string(level->m_levelID), shinyDataFromLvl(level));
+	shinyCompletions.insert_or_assign(fmt::to_string(level->m_levelID.value()), shinyDataFromLvl(level));
 }
 
 $on_mod(Loaded) {
@@ -102,7 +102,7 @@ void migrateV1toV2Save() {
 		auto level = LevelTools::getLevel(id, true);
 
 		log::debug("{}", level->m_likes);
-		shinyCompletions.insert_or_assign(std::to_string(id), shinyDataFromLvl(level));
+		shinyCompletions.insert_or_assign(fmt::to_string(id), shinyDataFromLvl(level));
 	}
 
 	Mod::get()->getSaveContainer().erase("shiny-completions");
@@ -213,7 +213,7 @@ class $modify(HookedProfilePage, ProfilePage) {
 		
 		auto ShinyCountContainer = CCNode::create();
 
-		auto shinyCount = Label::create(std::to_string(shinyCompletions.size()), "bigFont.fnt");
+		auto shinyCount = Label::create(fmt::to_string(shinyCompletions.size()), "bigFont.fnt");
 		auto shinyIcon = CCSprite::createWithSpriteFrameName("shiny_count_icon.png"_spr);
 		
 		
@@ -275,7 +275,7 @@ class $modify(HookedLevelPage, LevelPage) {
 		LevelPage::updateDynamicPage(level);
 		log::info("{}", level->m_levelID);
 		if (level == nullptr) return;
-		if (shinyCompletions.contains(std::to_string(level->m_levelID))) {
+		if (shinyCompletions.contains(fmt::to_string(level->m_levelID.value()))) {
 			m_fields->m_shinyPlayBtn->setVisible(true);
 			m_normalProgressBar->setColor({ 230, 194, 15 }); 
 			m_normalProgressLabel->setFntFile("goldFont.fnt");
@@ -301,7 +301,7 @@ class $modify(HookedLevelCell, LevelCell) {
 	void loadFromLevel(GJGameLevel* level) {
 		LevelCell::loadFromLevel(level);
 
-		if (shinyCompletions.contains(std::to_string(level->m_levelID))) {
+		if (shinyCompletions.contains(fmt::to_string(level->m_levelID.value()))) {
 			// updateShinyCompletions(level);
 			auto difficultySprite = static_cast<CCSprite*>(m_mainLayer->getChildByID("difficulty-container")->getChildByID("difficulty-sprite"));
 			if (difficultySprite == nullptr) return;
@@ -325,7 +325,7 @@ class $modify(HookedLevelInfoLayer, LevelInfoLayer) {
 
 	void shinyCheck(GJGameLevel* level) {
 		
-		if (!shinyCompletions.contains(std::to_string(level->m_levelID))) return;
+		if (!shinyCompletions.contains(fmt::to_string(level->m_levelID.value()))) return;
 		
 		updateShinyCompletions(level);
 		if (!m_fields->m_shinyPlayBtn) {
@@ -421,8 +421,6 @@ class $modify(HookedPlayLayer, PlayLayer) {
 	}
 
 	bool init(GJGameLevel* level, bool dontCreateObjects) {
-		updateShinyCompletions(level);
-
 		if (level->getUserFlag("shiny-replay"_spr)) {
 			m_fields->m_shinyReplay = true;
 			level->setUserFlag("shiny-replay"_spr, false);
@@ -461,21 +459,19 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		return true;
 	}
 	
-	float getCurrentPercent() {
-		float ret = m_fields->m_levelComplete ? 100.f : PlayLayer::getCurrentPercent();
-
-		return ret;
+	float getOddsPercent() {
+		return m_fields->m_levelComplete ? 100.f : PlayLayer::getCurrentPercent();
 	}
 
 	void resetLevel() {
-		log::debug("resetting with %% of {}", getCurrentPercent());
+		log::debug("resetting with %% of {}", getOddsPercent());
 		
 		checkLegalAttempt();
 		m_fields->m_practiceSwitched = false;
 
-		m_fields->m_odds = (getCurrentPercent() >= 30) && m_fields->m_legalAttempt
-			? (getCurrentPercent() >= 50
-				? m_fields->m_odds * (1.3 + (getCurrentPercent()-50) / 50 * 0.7)
+		m_fields->m_odds = (getOddsPercent() >= 30) && m_fields->m_legalAttempt
+			? (getOddsPercent() >= 50
+				? m_fields->m_odds * (1.3 + (getOddsPercent()-50) / 50 * 0.7)
 				: m_fields->m_odds /= 10)
 			: 1.0;
 		if (m_fields->m_odds > 1024.f) m_fields->m_odds = 1024.f;
