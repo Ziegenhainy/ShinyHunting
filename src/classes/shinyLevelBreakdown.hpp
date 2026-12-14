@@ -59,7 +59,10 @@ class ShinyLevelBreakdown : public Popup {
         nonDemonShinies->updateLayout();
         demonShinies->updateLayout();
         
-        auto mainLevelLabel = Label::create(fmt::format(mainLevelCount <= 22 ? "{}/22 Main Levels Complete" : "{}/23 Main Levels Complete", mainLevelCount), "goldFont.fnt");
+        auto mainLevelLabel = Label::create(mainLevelCount <= 22 
+            ? fmt::format("{}/22 Main Levels Complete", mainLevelCount) 
+            : fmt::format("{}/23 Main Levels Complete", mainLevelCount),
+            "goldFont.fnt");
 
         m_mainLayer->addChild(mainLevelLabel);
 
