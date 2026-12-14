@@ -1,3 +1,8 @@
+# 1.0.0-beta.1
+- Updated Particles for shiny attempt to look a bit nicer
+- Fixed Particles for shiny attempts not covering whole screen
+- Massive Refactor of the entire Codebase
+
 # 1.0.0-alpha.13
 - Fixed level end triggers breaking with autohunt enabled
 

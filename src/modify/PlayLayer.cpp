@@ -28,7 +28,7 @@ bool HookedPlayLayer::init(GJGameLevel* level, bool dontCreateObjects) {
 
     if (!PlayLayer::init(level, dontCreateObjects)) return false;
     auto shinyTint = CCLayerColor::create();
-    auto shinyParticles = GameToolbox::particleFromString("1000a-1a1a0.3a30a90a90a10a0a200a100a0a0a0a0a0a0a4a2a360a0a1a0a0.886275a0a0a0a1a0a0a1a0a0a0.65098a0a0.647059a0a0.972549a0a1a0a0a0a0a0a0a0a0a0a0a0a0a2a1a0a0a0a4a0a0a0a0a0a0a0a0a0a0a0a0a0a0", CCParticleSystemQuad::create(), false);
+    auto shinyParticles = GameToolbox::particleFromString("1000a-1a1a0.3a25a180a180a5a5a200a100a0a0a0a0a0a0a4a2a360a0a1a0a0.886275a0a0a0a1a0a0a1a0a0a0.670588a0a0.901961a0a0.956863a0a1a0a0a0a0a0a0a0a0a0a0a0a0a2a1a0a0a0a4a0a0a0a0a0a0a0a0a0a0a0a0a0a0", CCParticleSystemQuad::create(), false);
     
     shinyParticles->setPosVar(CCDirector::get()->getWinSize() / 2);
     this->addChild(m_fields->m_shinyEffect);

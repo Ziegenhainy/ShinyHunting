@@ -2,9 +2,22 @@
 
 #include <Geode/modify/EndLevelLayer.hpp>
 class $modify(HookedEndLevelLayer, EndLevelLayer) {
+    void makeShinyBorder() {
+        auto background = static_cast<CCSprite*>(m_mainLayer->getChildByID("background"));
+        static_cast<CCSprite*>(background->getChildByID("left-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_side_001.png"_spr));
+        static_cast<CCSprite*>(background->getChildByID("right-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_side_001.png"_spr));
+        static_cast<CCSprite*>(background->getChildByID("top-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_top_001.png"_spr));
+        static_cast<CCSprite*>(background->getChildByID("bottom-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_bottom_001.png"_spr));
+    }
+
 	void customSetup() {
 		EndLevelLayer::customSetup();
 		auto playLayer = modify_cast<HookedPlayLayer*>(m_playLayer);
+        if (playLayer->m_fields->m_shinyReplay) {
+            makeShinyBorder();
+            return;
+        }
+
 		if (!playLayer->m_fields->m_shinyAttempt) {
 			if (!playLayer->m_fields->m_legalAttempt) return;
 
@@ -40,11 +53,6 @@ class $modify(HookedEndLevelLayer, EndLevelLayer) {
 		}
 
 		static_cast<CCSprite*>(m_mainLayer->getChildByID("level-complete-text"))->initWithSpriteFrameName("shiny_collected.png"_spr);
-		
-		auto background = static_cast<CCSprite*>(m_mainLayer->getChildByID("background"));
-		static_cast<CCSprite*>(background->getChildByID("left-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_side_001.png"_spr));
-		static_cast<CCSprite*>(background->getChildByID("right-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_side_001.png"_spr));
-		static_cast<CCSprite*>(background->getChildByID("top-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_top_001.png"_spr));
-		static_cast<CCSprite*>(background->getChildByID("bottom-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_bottom_001.png"_spr));
+        makeShinyBorder();
 	}
 };

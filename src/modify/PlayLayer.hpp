@@ -37,4 +37,5 @@ class $modify(HookedPlayLayer, PlayLayer) {
 	void showCompleteText();
 	void updateColor(ccColor3B& color, float fadeTime, int colorID, bool blending, float opacity, ccHSVValue& copyHSV, int colorIDToCopy, bool copyOpacity, EffectGameObject* callerObject, int unk1, int unk2);
 	void togglePracticeMode(bool practiceMode);
+	
 };
