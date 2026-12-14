@@ -529,7 +529,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 			m_fields->m_doVeryBrieflyDelayedReset = true;
 			return;
 		}
-		
+
 		PlayLayer::levelComplete();
 		if (!m_fields->m_shinyAttempt || !m_fields->m_legalAttempt) return;
 
