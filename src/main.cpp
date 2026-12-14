@@ -412,6 +412,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		bool m_shinyReplay = false;
 		bool m_autohunt = false;
 		bool m_levelComplete = false;
+		bool m_doVeryBrieflyDelayedReset = false;
 		int m_previousStartProgress = 0.0;
 		int m_cooldownProgress = 2400;
 	};
@@ -512,21 +513,26 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		if (m_ignoreDamage && m_fields->m_legalAttempt) {
 			m_fields->m_legalAttempt = false;
 		}
+
+		if (m_fields->m_doVeryBrieflyDelayedReset) {
+			resetLevel();
+			m_fields->m_doVeryBrieflyDelayedReset = false;
+		}
 	}
 
 	void levelComplete() {
 		checkLegalAttempt();
 		m_fields->m_cooldownProgress = 0;
 		m_fields->m_levelComplete = true;
+
 		if (!m_fields->m_shinyAttempt && m_fields->m_autohunt) {
-			resetLevel();
+			m_fields->m_doVeryBrieflyDelayedReset = true;
 			return;
 		}
-
-		PlayLayer::levelComplete();
-
-		if (!m_fields->m_shinyAttempt || !m_fields->m_legalAttempt) return;
 		
+		PlayLayer::levelComplete();
+		if (!m_fields->m_shinyAttempt || !m_fields->m_legalAttempt) return;
+
 		FMODAudioEngine::sharedEngine()->playEffect("shiny_collected.ogg"_spr);
 		updateShinyCompletions(m_level);
 	}
