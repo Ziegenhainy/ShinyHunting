@@ -1,5 +1,8 @@
 #include "../classes/shinySaveManager.hpp"
 
+using namespace geode::prelude;
+
+
 #include <Geode/modify/LevelSearchLayer.hpp>
 class $modify(HookedLevelSearchLayer, LevelSearchLayer) {
 	bool init(int type) {

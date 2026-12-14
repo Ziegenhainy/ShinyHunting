@@ -4,6 +4,9 @@
 #include "../classes/shinySaveManager.hpp"
 #include <fmt/format.h>
 
+using namespace geode::prelude;
+
+
 void HookedPlayLayer::checkLegalAttempt() {
     m_fields->m_legalAttempt = 
         m_fields->m_legalAttempt

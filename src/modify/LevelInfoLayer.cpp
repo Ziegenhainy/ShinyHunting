@@ -1,6 +1,9 @@
 #include "../classes/shinySaveManager.hpp"
 #include "Geode/cocos/particle_nodes/CCParticleSystemQuad.h"
 
+using namespace geode::prelude;
+
+
 const char* levelInfoNormals[] = {
 	"difficulty_00_btn_001.png",
 	"difficulty_01_btn_001.png",

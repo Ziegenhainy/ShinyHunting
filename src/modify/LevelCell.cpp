@@ -1,5 +1,7 @@
 #include "../classes/shinySaveManager.hpp"
 
+using namespace geode::prelude;
+
 const char* levelSearchNormals[] = {
 	"difficulty_00_btn_001.png",
 	"difficulty_01_btn_001.png",

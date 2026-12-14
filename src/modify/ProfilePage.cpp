@@ -4,6 +4,9 @@
 #include <Geode/Enums.hpp>
 #include <Geode/modify/ProfilePage.hpp>
 
+using namespace geode::prelude;
+
+
 class $modify(HookedProfilePage, ProfilePage) {
 	struct Fields {
 		bool m_shinyStatsAdded = false;

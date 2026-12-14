@@ -2,6 +2,8 @@
 #include "Geode/utils/general.hpp"
 #include <string>
 
+using namespace geode::prelude;
+
 ShinySaveManager shinySaveManager = ShinySaveManager();
 
 $on_mod(Loaded) {

@@ -1,6 +1,8 @@
 #include "Geode/utils/ColorCode.hpp"
 #include "PlayLayer.hpp"
 
+using namespace geode::prelude;
+
 #include <Geode/modify/GJEffectManager.hpp>
 class $modify(HookedGJEffectManager, GJEffectManager) {
 

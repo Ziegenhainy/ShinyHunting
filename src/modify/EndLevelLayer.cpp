@@ -1,5 +1,7 @@
 #include "PlayLayer.hpp"
 
+using namespace geode::prelude;
+
 #include <Geode/modify/EndLevelLayer.hpp>
 class $modify(HookedEndLevelLayer, EndLevelLayer) {
     void makeShinyBorder() {

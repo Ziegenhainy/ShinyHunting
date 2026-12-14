@@ -1,5 +1,7 @@
 #include "PlayLayer.hpp"
 
+using namespace geode::prelude;
+
 #include <Geode/modify/PauseLayer.hpp>
 #include <string>
 class $modify(HookedPauseLayer, PauseLayer) {

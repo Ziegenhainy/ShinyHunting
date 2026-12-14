@@ -3,7 +3,6 @@
 using namespace geode::prelude;
 
 #include <Geode/Utils.hpp>
-#include <cocos2d.h>
 
 #include <Geode/modify/PlayLayer.hpp>
 class $modify(HookedPlayLayer, PlayLayer) {
