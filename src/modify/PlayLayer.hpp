@@ -1,9 +1,14 @@
 #pragma once
 
-using namespace geode::prelude;
 
 #include <Geode/Utils.hpp>
+#include <Geode/utils/random.hpp>
 #include <Geode/Geode.hpp>
+#include <Geode/loader/Priority.hpp>
+#include <Geode/ui/Label.hpp>
+#include "ccTypes.h"
+
+using namespace geode::prelude;
 
 #include <Geode/modify/PlayLayer.hpp>
 class $modify(HookedPlayLayer, PlayLayer) {
