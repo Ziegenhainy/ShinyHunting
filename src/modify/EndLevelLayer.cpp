@@ -1,0 +1,50 @@
+#include "PlayLayer.hpp"
+
+#include <Geode/modify/EndLevelLayer.hpp>
+class $modify(HookedEndLevelLayer, EndLevelLayer) {
+	void customSetup() {
+		EndLevelLayer::customSetup();
+		auto playLayer = modify_cast<HookedPlayLayer*>(m_playLayer);
+		if (!playLayer->m_fields->m_shinyAttempt) {
+			if (!playLayer->m_fields->m_legalAttempt) return;
+
+			auto autoHuntSprite = CircleButtonSprite::createWithSpriteFrameName(
+				"shiny_autohunt.png"_spr,
+				1.f,
+				CircleBaseColor::Green,
+				CircleBaseSize::Big
+			);
+
+			CCMenuItemSpriteExtra* autoHuntBtn = CCMenuItemExt::createSpriteExtra(
+				autoHuntSprite, 
+				[this, playLayer, autoHuntBtn](CCMenuItemSpriteExtra*){
+					geode::createQuickPopup(
+						"Auto Hunt",            // title
+						"Auto Hunt will reset the level automatically when you beat it, until you get the shiny. Continue?",   // content
+						"Cancel", "Yes",      // buttons
+						[this, playLayer, autoHuntBtn](auto, bool btn2) {
+							if (btn2) {
+								playLayer->m_fields->m_autohunt = true;
+								onReplay(autoHuntBtn);
+							}
+						}
+					);
+				}
+			);
+			
+
+			auto buttonMenu = m_mainLayer->getChildByID("button-menu");
+			buttonMenu->addChild(autoHuntBtn);
+			autoHuntBtn->setPosition(0.f, buttonMenu->getChildByID("retry-button")->getPositionY());
+			return;
+		}
+
+		static_cast<CCSprite*>(m_mainLayer->getChildByID("level-complete-text"))->initWithSpriteFrameName("shiny_collected.png"_spr);
+		
+		auto background = static_cast<CCSprite*>(m_mainLayer->getChildByID("background"));
+		static_cast<CCSprite*>(background->getChildByID("left-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_side_001.png"_spr));
+		static_cast<CCSprite*>(background->getChildByID("right-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_side_001.png"_spr));
+		static_cast<CCSprite*>(background->getChildByID("top-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_top_001.png"_spr));
+		static_cast<CCSprite*>(background->getChildByID("bottom-border"))->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("shiny_table_bottom_001.png"_spr));
+	}
+};

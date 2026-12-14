@@ -1,0 +1,40 @@
+#pragma once
+
+using namespace geode::prelude;
+
+#include <Geode/modify/PlayLayer.hpp>
+class $modify(HookedPlayLayer, PlayLayer) {
+	static void onModify(auto& self) {
+		(void)self.setHookPriorityPre("PlayLayer::destroyPlayer", Priority::First);
+	}
+
+	void checkLegalAttempt();
+
+	struct Fields {
+		random::Generator m_generator = random::Generator();
+		CCNode* m_shinyEffect = CCNode::create();
+		Label* m_debugShinyLabel = Label::create("Hello!", "chatFont.fnt");
+		Label* m_oddsLabel = Label::create("1 in 8192", "chatFont.fnt");
+		float m_odds = 1.f;
+		bool m_shinyAttempt = false;
+		bool m_legalAttempt = false;
+		bool m_practiceSwitched = false;
+		bool m_shinyReplay = false;
+		bool m_autohunt = false;
+		bool m_levelComplete = false;
+		bool m_doVeryBrieflyDelayedReset = false;
+		int m_previousStartProgress = 0.0;
+		int m_cooldownProgress = 2400;
+	};
+	
+	float getHueShiftForLevel() ;
+	bool init(GJGameLevel* level, bool dontCreateObjects);
+	float getOddsPercent();
+	void resetLevel();
+	void destroyPlayer(PlayerObject* player, GameObject* object);
+	void postUpdate(float dt);
+	void levelComplete();
+	void showCompleteText();
+	void updateColor(ccColor3B& color, float fadeTime, int colorID, bool blending, float opacity, ccHSVValue& copyHSV, int colorIDToCopy, bool copyOpacity, EffectGameObject* callerObject, int unk1, int unk2);
+	void togglePracticeMode(bool practiceMode);
+};
