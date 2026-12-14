@@ -1,3 +1,6 @@
+# 1.0.0-alpha.13
+- Fixed level end triggers breaking with autohunt enabled
+
 # 1.0.0-alpha.12
 - Fixed Crash when opening created levels
 
