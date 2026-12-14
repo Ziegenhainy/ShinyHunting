@@ -1,5 +1,6 @@
 #include "../classes/shinySaveManager.hpp"
 #include "Geode/cocos/particle_nodes/CCParticleSystemQuad.h"
+#include <Geode/Geode.hpp>
 
 using namespace geode::prelude;
 

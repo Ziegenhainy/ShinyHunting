@@ -3,6 +3,7 @@
 using namespace geode::prelude;
 
 #include <Geode/Utils.hpp>
+#include <Geode/Geode.hpp>
 
 #include <Geode/modify/PlayLayer.hpp>
 class $modify(HookedPlayLayer, PlayLayer) {

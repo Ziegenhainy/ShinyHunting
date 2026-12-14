@@ -3,6 +3,7 @@
 #include <Geode/Enums.hpp>
 #include <fmt/format.h>
 using namespace geode::prelude;
+#include <Geode/Geode.hpp>
 
 class ShinyLevelBreakdown : public Popup {
     protected:

@@ -1,4 +1,5 @@
 #include "PlayLayer.hpp"
+#include <Geode/Geode.hpp>
 
 using namespace geode::prelude;
 

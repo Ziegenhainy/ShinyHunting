@@ -3,6 +3,7 @@
 
 #include <Geode/Enums.hpp>
 #include <Geode/modify/ProfilePage.hpp>
+#include <Geode/Geode.hpp>
 
 using namespace geode::prelude;
 

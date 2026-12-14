@@ -1,5 +1,6 @@
 #include "Geode/utils/ColorCode.hpp"
 #include "PlayLayer.hpp"
+#include <Geode/Geode.hpp>
 
 using namespace geode::prelude;
 
