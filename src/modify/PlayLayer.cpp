@@ -52,7 +52,21 @@ bool HookedPlayLayer::init(GJGameLevel* level, bool dontCreateObjects) {
     m_fields->m_debugShinyLabel->setAnchorPoint({0.f, 0.f});
     m_fields->m_debugShinyLabel->setZOrder(10);
 
-    m_fields->m_oddsLabel->setAnchorPoint({0.f, 0.f});
+    auto oddsPosition = Mod::get()->getSettingValue<std::string>("odds-position");
+    
+    auto anchorX = 0.f;
+    auto anchorY = 0.f;
+    if (oddsPosition == "bottom-right" || oddsPosition == "top-right") {
+        m_fields->m_oddsLabel->setPositionX(getContentWidth());
+        anchorX = 1.f;
+    }
+    
+    if (oddsPosition == "top-left" || oddsPosition == "top-right") {
+        m_fields->m_oddsLabel->setPositionY(getContentHeight());
+        anchorY = 1.f;
+    }
+
+    m_fields->m_oddsLabel->setAnchorPoint({anchorX, anchorY});
     m_fields->m_oddsLabel->setScale(0.75);
     m_fields->m_oddsLabel->setOpacity(64);
     m_fields->m_oddsLabel->setZOrder(10);

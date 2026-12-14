@@ -48,6 +48,12 @@
 			"default": true,
 			"description": "Shows current shiny odds in the pause menu, which changes based on your current chain"
 		},
+		"odds-position": {
+			"type": "string",
+			"name": "Shiny Odds Position",
+			"default": "bottom-left",
+			"one-of": ["bottom-left", "top-left", "bottom-right", "top-right"]
+		},
 		"show-odds-ingame": {
 			"type": "bool",
 			"name": "Show Shiny Odds ingame",
