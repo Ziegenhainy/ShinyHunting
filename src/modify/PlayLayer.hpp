@@ -15,6 +15,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		CCNode* m_shinyEffect = CCNode::create();
 		Label* m_debugShinyLabel = Label::create("Hello!", "chatFont.fnt");
 		Label* m_oddsLabel = Label::create("1 in 8192", "chatFont.fnt");
+		Label* m_bonusLabel = Label::create("4x roll at 69%", "goldFont.fnt");
 		float m_odds = 1.f;
 		bool m_shinyAttempt = false;
 		bool m_legalAttempt = false;
@@ -23,8 +24,10 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		bool m_autohunt = false;
 		bool m_levelComplete = false;
 		bool m_doVeryBrieflyDelayedReset = false;
+		bool m_bonusAchieved = false;
 		int m_previousStartProgress = 0.0;
 		int m_cooldownProgress = 2400;
+		int m_bonusPercent = 0;
 	};
 	
 	float getHueShiftForLevel() ;
@@ -37,5 +40,5 @@ class $modify(HookedPlayLayer, PlayLayer) {
 	void showCompleteText();
 	void updateColor(ccColor3B& color, float fadeTime, int colorID, bool blending, float opacity, ccHSVValue& copyHSV, int colorIDToCopy, bool copyOpacity, EffectGameObject* callerObject, int unk1, int unk2);
 	void togglePracticeMode(bool practiceMode);
-	
+
 };

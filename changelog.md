@@ -2,6 +2,7 @@
 - Added Particles to shiny sprites for main and online levels
 - Added Shiny breakdown to profile
 - Added position option for odds label
+- Added bonus rolls, explained in mod description
 - Updated Particles for shiny attempt to look a bit nicer
 - Updated Level End Screen to be golden on shiny replays
 - Fixed Particles for shiny attempts not covering whole screen

@@ -23,6 +23,9 @@ You might've seen some of the difficulties from the mod icon, but there are a to
 You can also search through your shinies to show off your collection, and view your total amount of shinies on your profile!  
 Also, any shinies you have can later be replayed too
 
+## BONUS ROLLS!  
+Every roll, there is a 1 in 10 chance for you to try a bonus roll with 4x odds! to get it, you must die at a certain % displayed at the top of the screen, and it will indicate if you get it!
+
 Inspired by npesta, who made a [google doc](https://docs.google.com/document/d/1CQKV2jSBxbg5Md8Ocjm1k0LHs5cyBAOExJ1lTvrxBZ8/edit?usp=sharing) about this exact idea  
 
 Right now, this mod is offline-only, but online features are planned!  

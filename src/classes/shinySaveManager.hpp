@@ -28,6 +28,8 @@ class ShinySaveManager {
 
     void updateShinyCompletions(GJGameLevel* level);
 
+    void removeShiny(std::string id);
+
     void init();
 
     void migrateV1toV3Save();

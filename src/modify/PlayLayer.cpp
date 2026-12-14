@@ -1,6 +1,8 @@
 #include "PlayLayer.hpp"
+#include "Geode/ui/IconButtonSprite.hpp"
 #include "Geode/utils/ColorCode.hpp"
 #include "../classes/shinySaveManager.hpp"
+#include <fmt/format.h>
 
 void HookedPlayLayer::checkLegalAttempt() {
     m_fields->m_legalAttempt = 
@@ -27,6 +29,9 @@ bool HookedPlayLayer::init(GJGameLevel* level, bool dontCreateObjects) {
     }
 
     if (!PlayLayer::init(level, dontCreateObjects)) return false;
+
+    // ShinySaveManager::get()->updateShinyCompletions(level);
+    // ShinySaveManager::get()->removeShiny(fmt::to_string(level->m_levelID.value()));
 
     log::debug("{} id", level->m_levelID);
     auto shinyTint = CCLayerColor::create();
@@ -72,9 +77,17 @@ bool HookedPlayLayer::init(GJGameLevel* level, bool dontCreateObjects) {
     m_fields->m_oddsLabel->setZOrder(10);
     m_fields->m_oddsLabel->setVisible(Mod::get()->getSettingValue<bool>("show-odds-ingame"));
 
+    
+
     m_fields->m_debugShinyLabel->setVisible(false); // DEBUG INFO
     this->addChild(m_fields->m_debugShinyLabel);
     this->addChild(m_fields->m_oddsLabel);
+    this->addChild(m_fields->m_bonusLabel);
+
+    m_fields->m_bonusLabel->setPosition(getContentWidth() / 2, getContentHeight()-20);
+    m_fields->m_bonusLabel->setScale(0.4f);
+    m_fields->m_bonusLabel->setZOrder(10);
+    m_fields->m_bonusLabel->setVisible(false);
     return true;
 }
 
@@ -99,13 +112,19 @@ void HookedPlayLayer::resetLevel() {
     float shinyPull = INFINITY;
     if (m_gameState.m_currentProgress >= m_fields->m_cooldownProgress && m_fields->m_legalAttempt) {
         shinyPull = random::generate<float>(0.f, 8192.f);
+        m_fields->m_bonusPercent = random::generate<int>(0,10) == 0 && !m_fields->m_shinyAttempt ? random::generate<int>(50,100) : 0;
+        if (m_fields->m_bonusAchieved) shinyPull /= 4;
         m_fields->m_cooldownProgress = random::generate<int>(1440, 3360);
+    } else {
+        m_fields->m_bonusPercent = 0;
     }
-
+    m_fields->m_bonusAchieved = false;
     m_fields->m_shinyAttempt = shinyPull < m_fields->m_odds;
     // m_fields->m_shinyAttempt = true; // DEBUG ALWAYS SHINY 
     m_fields->m_debugShinyLabel->setText(fmt::format("Shiny: {}\n{}\n{} in 8192\n{}s cooldown\n{}° shift", m_fields->m_shinyAttempt, shinyPull, m_fields->m_odds, (float) m_fields->m_cooldownProgress / 480, getHueShiftForLevel()));
     m_fields->m_shinyEffect->setVisible(m_fields->m_shinyAttempt || m_fields->m_shinyReplay);
+    m_fields->m_bonusLabel->setVisible(m_fields->m_bonusPercent);
+    m_fields->m_bonusLabel->setText(fmt::format("4x roll at {}%", m_fields->m_bonusPercent));
     m_fields->m_legalAttempt = true;
     m_fields->m_oddsLabel->setText(m_fields->m_odds > 1.f
         ? fmt::format("1 in {:.0f}", 8192 / m_fields->m_odds)
@@ -121,8 +140,25 @@ void HookedPlayLayer::destroyPlayer(PlayerObject* player, GameObject* object) {
     if (!player->m_isDead 
         && m_anticheatSpike != object 
         && !m_levelEndAnimationStarted 
-        && m_fields->m_legalAttempt) 
+        && m_fields->m_legalAttempt) {
         m_fields->m_legalAttempt = false; 
+        return;
+    }
+    
+    if (!m_fields->m_bonusPercent || object == m_anticheatSpike) return;
+    
+    auto bonusFade = CCTintTo::create(0.5, 255,255,255);
+    if (floor(getCurrentPercent()) == m_fields->m_bonusPercent) {
+        m_fields->m_bonusAchieved = true;
+        m_fields->m_bonusLabel->setColor({0,255,0});
+        m_fields->m_bonusLabel->runAction(bonusFade);
+        m_fields->m_bonusLabel->setText("4x roll get!");
+        FMODAudioEngine::sharedEngine()->playEffect("gold01.ogg");
+    } else {
+        m_fields->m_bonusLabel->setColor({255,0,0});
+        m_fields->m_bonusLabel->runAction(bonusFade);
+        m_fields->m_bonusLabel->setText("4x roll lose!");
+    };
 }
 
 void HookedPlayLayer::postUpdate(float dt) {

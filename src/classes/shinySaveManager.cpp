@@ -41,6 +41,10 @@ void ShinySaveManager::updateShinyCompletions(GJGameLevel *level) {
     shinyCompletions.insert_or_assign(fmt::to_string(level->m_levelID.value()), shinyDataFromLvl(level));
 }
 
+void ShinySaveManager::removeShiny(std::string id) {
+    shinyCompletions.erase(id);
+}
+
 void ShinySaveManager::init() {
     shinyCompletions = Mod::get()->getSavedValue<std::unordered_map<std::string, ShinyData>>("shiny-completions-V3");
     auto shinyCompletionsBackup = Mod::get()->getSavedValue<std::unordered_map<std::string, ShinyData>>("shiny-completions-V3-backup");
