@@ -1,4 +1,5 @@
 #include "../classes/shinySaveManager.hpp"
+#include "Geode/cocos/particle_nodes/CCParticleSystemQuad.h"
 
 const char* levelInfoNormals[] = {
 	"difficulty_00_btn_001.png",
@@ -33,6 +34,7 @@ const char* levelInfoShinies[] = {
 class $modify(HookedLevelInfoLayer, LevelInfoLayer) {
 	struct Fields {
 		CCMenuItemSpriteExtra* m_shinyPlayBtn;
+		CCParticleSystemQuad* m_particles;
 		float m_ogPercentSize = 0.0;
 	};
 
@@ -68,6 +70,14 @@ class $modify(HookedLevelInfoLayer, LevelInfoLayer) {
 				break;
 			}
 		}
+
+		if (!m_fields->m_particles) {
+			auto shinyParticles = GameToolbox::particleFromString("1000a-1a3a2a5a-180a180a0a0a10a10a0a0a20a0a0a0a0a0a21a0a0a0a0.8a0a1a0a1a0a8a4a0a0a1a0a0.882353a0a0a0a0a0a0a0a0a0a4a4a20a0a0a0a1a2a1a0a0a0a4a0a0a0a0a0a0a0a0a0a0a0a0a0a0", CCParticleSystemQuad::create(), false);
+			m_difficultySprite->addChild(shinyParticles);
+			m_fields->m_particles = shinyParticles;
+		}
+		m_fields->m_particles->setPosition(m_difficultySprite->getContentWidth()/2, level->m_stars == 10 ? 36.f : 27);
+
 		auto normalModeBar = getChildByID("normal-mode-bar");
 		if (normalModeBar != nullptr)
 			static_cast<CCSprite*>(normalModeBar->getChildByIndex(0))->setColor({ 230, 194, 15 }); 
