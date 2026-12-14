@@ -39,9 +39,11 @@ class $modify(HookedLevelInfoLayer, LevelInfoLayer) {
 	};
 
 	void shinyCheck(GJGameLevel* level) {
-		
+		log::debug({"stars: {}"}, level->m_stars);
+
 		if (!ShinySaveManager::get()->shinyCompletions.contains(fmt::to_string(level->m_levelID.value()))) return;
 		
+
 		ShinySaveManager::get()->updateShinyCompletions(level);
 		if (!m_fields->m_shinyPlayBtn) {
 			auto shinyPlaySprite = CircleButtonSprite::createWithSpriteFrameName(
@@ -72,8 +74,9 @@ class $modify(HookedLevelInfoLayer, LevelInfoLayer) {
 		}
 
 		if (!m_fields->m_particles) {
-			auto shinyParticles = GameToolbox::particleFromString("1000a-1a3a2a5a-180a180a0a0a10a10a0a0a20a0a0a0a0a0a21a0a0a0a0.8a0a1a0a1a0a8a4a0a0a1a0a0.882353a0a0a0a0a0a0a0a0a0a4a4a20a0a0a0a1a2a1a0a0a0a4a0a0a0a0a0a0a0a0a0a0a0a0a0a0", CCParticleSystemQuad::create(), false);
+			auto shinyParticles = GameToolbox::particleFromString("1000a-1a3a2a5a-180a180a0a0a10a10a0a0a20a0a0a0a0a0a21a0a0.733333a0a0.937255a0a0.988235a0a1a0a8a4a0a0a1a0a0.882353a0a0a0a0a0a0a0a0a0a4a4a20a0a0a0a1a2a1a0a0a0a4a0a0a0a0a0a0a0a0a0a0a0a0a0a0", CCParticleSystemQuad::create(), false);
 			m_difficultySprite->addChild(shinyParticles);
+			
 			m_fields->m_particles = shinyParticles;
 		}
 		m_fields->m_particles->setPosition(m_difficultySprite->getContentWidth()/2, level->m_stars == 10 ? 36.f : 27);

@@ -33,7 +33,6 @@ const char* levelSearchShinies[] = {
 class $modify(HookedLevelCell, LevelCell) {
 	void loadFromLevel(GJGameLevel* level) {
 		LevelCell::loadFromLevel(level);
-
 		if (ShinySaveManager::get()->shinyCompletions.contains(fmt::to_string(level->m_levelID.value()))) {
 			// updateShinyCompletions(level);
 			auto difficultyContainer = m_mainLayer->getChildByID("difficulty-container");

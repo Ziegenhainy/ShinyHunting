@@ -1,4 +1,5 @@
 #include "../classes/shinySaveManager.hpp"
+#include "Geode/cocos/particle_nodes/CCParticleSystemQuad.h"
 
 const char* mainLevelNormals[] = {
 	"diffIcon_00_btn_001.png",
@@ -35,6 +36,7 @@ class $modify(HookedLevelPage, LevelPage) {
 	struct Fields {
 		float m_ogPercentSize = 0.0;
 		CCMenuItemSpriteExtra* m_shinyPlayBtn;
+		CCNode* m_particles;
 	};
 
 	bool init(GJGameLevel* level) {
@@ -55,6 +57,15 @@ class $modify(HookedLevelPage, LevelPage) {
 			}
 		);
 		
+		auto shinyParticleContainer = CCNode::create();
+		auto shinyParticles = GameToolbox::particleFromString("1000a-1a3a2a5a-180a180a0a0a10a10a0a0a20a0a0a0a0a0a21a0a0.733333a0a0.937255a0a0.988235a0a1a0a8a4a0a0a1a0a0.882353a0a0a0a0a0a0a0a0a0a4a4a20a0a0a0a1a2a1a0a0a0a4a0a0a0a0a0a0a0a0a0a0a0a0a0a0", CCParticleSystemQuad::create(), false);
+		m_difficultySprite->addChild(shinyParticleContainer);
+		shinyParticleContainer->addChild(shinyParticles);
+
+		m_fields->m_particles = shinyParticleContainer;
+		shinyParticleContainer->setVisible(false);
+		shinyParticleContainer->setPosition(m_difficultySprite->getContentSize()/2);
+
 		m_levelMenu->addChild(shinyPlayBtn);
 		shinyPlayBtn->setPosition(190, 0);
 		
@@ -68,6 +79,7 @@ class $modify(HookedLevelPage, LevelPage) {
 		log::info("{}", level->m_levelID);
 		if (level == nullptr) return;
 		if (ShinySaveManager::get()->shinyCompletions.contains(fmt::to_string(level->m_levelID.value()))) {
+			m_fields->m_particles->setVisible(true);
 			m_fields->m_shinyPlayBtn->setVisible(true);
 			m_normalProgressBar->setColor({ 230, 194, 15 }); 
 			m_normalProgressLabel->setFntFile("goldFont.fnt");
@@ -80,6 +92,7 @@ class $modify(HookedLevelPage, LevelPage) {
 			}
 		}
 		else if (m_fields->m_ogPercentSize) {
+			m_fields->m_particles->setVisible(false);
 			m_fields->m_shinyPlayBtn->setVisible(false);
 			m_normalProgressBar->setColor({ 0, 255, 0 }); 
 			m_normalProgressLabel->setFntFile("bigFont.fnt");

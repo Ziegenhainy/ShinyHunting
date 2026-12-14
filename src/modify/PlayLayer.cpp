@@ -27,6 +27,8 @@ bool HookedPlayLayer::init(GJGameLevel* level, bool dontCreateObjects) {
     }
 
     if (!PlayLayer::init(level, dontCreateObjects)) return false;
+
+    log::debug("{} id", level->m_levelID);
     auto shinyTint = CCLayerColor::create();
     auto shinyParticles = GameToolbox::particleFromString("1000a-1a1a0.3a25a180a180a5a5a200a100a0a0a0a0a0a0a4a2a360a0a1a0a0.886275a0a0a0a1a0a0a1a0a0a0.670588a0a0.901961a0a0.956863a0a1a0a0a0a0a0a0a0a0a0a0a0a0a2a1a0a0a0a4a0a0a0a0a0a0a0a0a0a0a0a0a0a0", CCParticleSystemQuad::create(), false);
     
