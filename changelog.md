@@ -1,3 +1,6 @@
+# 1.0.0-beta.3
+- Fixed shinies being disabled when dying to duals with "no death effect" enabled on some mod menus.
+
 # 1.0.0-beta.2
 - *small bugfix*
 

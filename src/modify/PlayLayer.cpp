@@ -139,7 +139,7 @@ void HookedPlayLayer::resetLevel() {
 
 void HookedPlayLayer::destroyPlayer(PlayerObject* player, GameObject* object) {		
     PlayLayer::destroyPlayer(player, object);
-    if (!player->m_isDead 
+    if (!m_playerDied
         && m_anticheatSpike != object 
         && !m_levelEndAnimationStarted 
         && m_fields->m_legalAttempt) {
