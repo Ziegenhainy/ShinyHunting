@@ -1,5 +1,4 @@
 #include "PlayLayer.hpp"
-#include "Geode/ui/IconButtonSprite.hpp"
 #include "Geode/utils/ColorCode.hpp"
 #include "../classes/shinySaveManager.hpp"
 #include <fmt/format.h>
