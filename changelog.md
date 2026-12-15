@@ -1,3 +1,6 @@
+# 1.0.0-beta.2
+- *small bugfix*
+
 # 1.0.0-beta.1
 - Added Particles to shiny sprites for main and online levels
 - Added Shiny breakdown to profile

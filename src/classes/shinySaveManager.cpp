@@ -83,7 +83,9 @@ void ShinySaveManager::migrateV2toV3Save() {
     log::debug("v2 to v3, porting {} levels", shinyCompletionsOld.size());
     for (auto & [id, shinyDataV2] : shinyCompletionsOld) {
         log::debug("migrating {}", id);
-        auto level = LevelTools::getLevel(numFromString<int>(id).unwrap(), true);
+        auto idRes = numFromString<int>(id);
+        if (idRes.isErr()) continue;
+        auto level = LevelTools::getLevel(idRes.unwrap(), true);
 
         shinyCompletions.insert_or_assign(id, ShinyData {
             .likes = shinyDataV2.likes,
