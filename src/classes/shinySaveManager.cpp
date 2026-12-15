@@ -4,17 +4,17 @@
 
 using namespace geode::prelude;
 
-ShinySaveManager shinySaveManager = ShinySaveManager();
 
 $on_mod(Loaded) {
-    shinySaveManager.init();
+    ShinySaveManager::get()->init();
 }
 
 $on_mod(DataSaved) {
-    shinySaveManager.saveData();
+    ShinySaveManager::get()->saveData();
 }
 
 ShinySaveManager* ShinySaveManager::get() {
+    auto static shinySaveManager = ShinySaveManager();
     return &shinySaveManager;
 }
 

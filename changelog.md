@@ -6,6 +6,7 @@
 - Changed bonus rolls to not happen until chaining
 - Changed bonus rolls to 1 in 5 once chaining
 - Changed bonus rolls to always trigger once at max odds
+- *small refactor*
 
 # 1.0.0-beta.3
 - Fixed shinies being disabled when dying to duals with "no death effect" enabled on some mod menus.
