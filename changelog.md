@@ -1,3 +1,8 @@
+# 1.0.0-beta.5
+- Added option to disable bonus rolls entirely
+- Changed Bonus Rolls to 50-95%
+- Fixed Shiny Attempts getting bonus rolls (that is NOT the priority at that moment)
+
 # 1.0.0-beta.4
 - Added option for Leaderboard Safety (disables shinies if you havent completed the level)
 - Added option for disabling shiny hunting entirely (if you hate fun)

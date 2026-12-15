@@ -66,6 +66,12 @@
 			"default": true,
 			"description": "Shows current shiny odds while playing the level, if a chain is active"
 		},
+		"no-bonus": {
+			"type": "bool",
+			"name": "Disable Bonus Rolls",
+			"default": false,
+			"description": "Disables bonus rolls, where you die at a certain % to get better odds. Bonus Rolls are reccomended for shiny-hunting, so this setting is designed for <cd>casual play</c>"
+		},
 		"leaderboard-safety": {
 			"type": "bool",
 			"name": "Leaderboard Safety",

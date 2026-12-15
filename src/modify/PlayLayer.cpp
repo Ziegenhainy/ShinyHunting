@@ -124,19 +124,18 @@ void HookedPlayLayer::resetLevel() {
             : m_fields->m_odds > 1.0 
             ? random::generate<int>(0,5) 
             : INT_MAX;
-        m_fields->m_bonusPercent = bonusPull == 0 && !m_fields->m_shinyAttempt ? random::generate<int>(50,100) : 0;
         if (m_fields->m_bonusAchieved) shinyPull /= 4;
         m_fields->m_cooldownProgress = random::generate<int>(1440, 3360);
-    } else {
-        m_fields->m_bonusPercent = 0;
     }
+
     m_fields->m_bonusAchieved = false;
     m_fields->m_shinyAttempt = shinyPull < m_fields->m_odds;
+    m_fields->m_bonusPercent = bonusPull == 0 && !m_fields->m_shinyAttempt && !Mod::get()->getSettingValue<bool>("no-bonus") ? random::generate<int>(50,96) : 0;
     // m_fields->m_shinyAttempt = true; // DEBUG ALWAYS SHINY 
     m_fields->m_debugShinyLabel->setText(fmt::format("Shiny: {}\n{}\n{} in 8192\n{}s cooldown\n{}° shift", m_fields->m_shinyAttempt, shinyPull, m_fields->m_odds, (float) m_fields->m_cooldownProgress / 480, getHueShiftForLevel()));
     m_fields->m_shinyEffect->setVisible(m_fields->m_shinyAttempt || m_fields->m_shinyReplay);
     m_fields->m_bonusLabel->setVisible(m_fields->m_bonusPercent);
-    m_fields->m_bonusLabel->setText(fmt::format("4x roll at {}%", m_fields->m_bonusPercent));
+    m_fields->m_bonusLabel->setText(fmt::format("Bonus roll at {}%", m_fields->m_bonusPercent));
     m_fields->m_legalAttempt = true;
     m_fields->m_oddsLabel->setText(m_fields->m_odds > 1.f
         ? fmt::format("1 in {:.0f}", 8192 / m_fields->m_odds)
@@ -164,12 +163,12 @@ void HookedPlayLayer::destroyPlayer(PlayerObject* player, GameObject* object) {
         m_fields->m_bonusAchieved = true;
         m_fields->m_bonusLabel->setColor({0,255,0});
         m_fields->m_bonusLabel->runAction(bonusFade);
-        m_fields->m_bonusLabel->setText("4x roll get!");
+        m_fields->m_bonusLabel->setText("Bonus roll get!");
         FMODAudioEngine::sharedEngine()->playEffect("gold01.ogg");
     } else {
         m_fields->m_bonusLabel->setColor({255,0,0});
         m_fields->m_bonusLabel->runAction(bonusFade);
-        m_fields->m_bonusLabel->setText("4x roll lose!");
+        m_fields->m_bonusLabel->setText("Bonus roll lose!");
     };
 }
 
