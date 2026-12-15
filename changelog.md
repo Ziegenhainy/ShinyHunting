@@ -1,3 +1,12 @@
+# 1.0.0-beta.4
+- Added option for Leaderboard Safety (disables shinies if you havent completed the level)
+- Added option for disabling shiny hunting entirely (if you hate fun)
+- Added 1.5x chain boost to bonus rolls
+- Changed Max Odds to 1 in 16
+- Changed bonus rolls to not happen until chaining
+- Changed bonus rolls to 1 in 5 once chaining
+- Changed bonus rolls to always trigger once at max odds
+
 # 1.0.0-beta.3
 - Fixed shinies being disabled when dying to duals with "no death effect" enabled on some mod menus.
 

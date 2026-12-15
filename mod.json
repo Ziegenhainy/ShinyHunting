@@ -30,6 +30,12 @@
 		]
 	},
 	"settings": {
+		"disable-shiny": {
+			"type": "bool",
+			"name": "Disable Shiny Hunting",
+			"default": false,
+			"description": "Disables Shiny Hunting entirely. You can still replay shinies and view your collected shinies"
+		},
 		"disable-particles": {
 			"type": "bool",
 			"name": "Disable particles",
@@ -59,6 +65,12 @@
 			"name": "Show Shiny Odds ingame",
 			"default": true,
 			"description": "Shows current shiny odds while playing the level, if a chain is active"
+		},
+		"leaderboard-safety": {
+			"type": "bool",
+			"name": "Leaderboard Safety",
+			"default": false,
+			"description": "Disables shinies if you haven't beaten the level. Changing a levels visuals is against leaderboard rules, so beating the level for the first time as a shiny is technically banned."
 		}
 	}
 }

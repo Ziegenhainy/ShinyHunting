@@ -17,7 +17,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 	}
 
 	void checkLegalAttempt();
-
+	static const inline float MAX_ODDS = 512.f;
 	struct Fields {
 		random::Generator m_generator = random::Generator();
 		CCNode* m_shinyEffect = CCNode::create();

@@ -12,19 +12,21 @@ But its not completely unfair! because there is also...
 If you get 50% or more on a level, your odds to get the shiny increase by 30%.  
 If you beat the level, your odds increase by 100%!  
 If you get somewhere in between those two, you will get a proportional boost to your odds.  
-Your Odds are capped at 1 in 8, after that your odds don't increase anymore.  
+Your odds are capped at 1 in 16, after that your odds don't increase anymore.  
 **BUT** if you die before 50%, your odds go down by a factor of 10  
 if you ever die before 30%, your chain <cx>breaks</c>, and your odds reset to 1 in 8192!    
 You can check your *current chain odds* by pausing the game, to see if you broke it yet  
+
+## BONUS ROLLS!  
+Once you are chaining, there is a 1 in 5 chance for you to try a bonus roll with 4x odds, and 1.5x chain bonus!  
+To get it, you must die at a certain % displayed at the top of the screen, and it will indicate if you did.  
+If you are at max odds (1 in 16), you always have a chance to get a bonus roll!
 
 ## SPECIAL SHINY GRAPHICS!!!  
 Every Level difficulty has its own custom shiny sprite once you beat it \(Even NA and Auto!\)  
 You might've seen some of the difficulties from the mod icon, but there are a ton more to collect!  
 You can also search through your shinies to show off your collection, and view your total amount of shinies on your profile!  
 Also, any shinies you have can later be replayed too
-
-## BONUS ROLLS!  
-Every roll, there is a 1 in 10 chance for you to try a bonus roll with 4x odds! to get it, you must die at a certain % displayed at the top of the screen, and it will indicate if you get it!
 
 Inspired by npesta, who made a [google doc](https://docs.google.com/document/d/1CQKV2jSBxbg5Md8Ocjm1k0LHs5cyBAOExJ1lTvrxBZ8/edit?usp=sharing) about this exact idea  
 

@@ -19,7 +19,7 @@ class $modify(HookedPauseLayer, PauseLayer) {
 			? fmt::format("1 in {:.0f} Shiny Odds", 8192 / playLayer->m_fields->m_odds)
 			: playLayer->m_fields->m_shinyReplay
 			? "1 in 1 Shiny Odds lol"
-			: "Shinies Disabled",
+            : "Shinies Disabled",
 			"chatFont.fnt");
         
         auto background = m_mainLayer->getChildByID("background");

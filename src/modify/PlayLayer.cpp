@@ -1,6 +1,7 @@
 #include "PlayLayer.hpp"
 #include "Geode/utils/ColorCode.hpp"
 #include "../classes/shinySaveManager.hpp"
+#include <climits>
 #include <fmt/format.h>
 
 using namespace geode::prelude;
@@ -9,6 +10,8 @@ using namespace geode::prelude;
 void HookedPlayLayer::checkLegalAttempt() {
     m_fields->m_legalAttempt = 
         m_fields->m_legalAttempt
+        && !Mod::get()->getSettingValue<bool>("disable-shiny")
+        && (m_level->m_normalPercent.value() == 100 || !Mod::get()->getSettingValue<bool>("leaderboard-safety"))
         && !m_fields->m_shinyReplay
         && !m_isPracticeMode 
         && !m_fields->m_practiceSwitched
@@ -108,13 +111,20 @@ void HookedPlayLayer::resetLevel() {
             ? m_fields->m_odds * (1.3 + (getOddsPercent()-50) / 50 * 0.7)
             : m_fields->m_odds /= 10)
         : 1.0;
-    if (m_fields->m_odds > 1024.f) m_fields->m_odds = 1024.f;
+    if (m_fields->m_bonusAchieved) m_fields->m_odds *= 1.5;
+    if (m_fields->m_odds > MAX_ODDS) m_fields->m_odds = MAX_ODDS;
     if (m_fields->m_odds < 1.f) m_fields->m_odds = 1.f;
     
     float shinyPull = INFINITY;
+    int bonusPull = INT_MAX;
     if (m_gameState.m_currentProgress >= m_fields->m_cooldownProgress && m_fields->m_legalAttempt) {
         shinyPull = random::generate<float>(0.f, 8192.f);
-        m_fields->m_bonusPercent = random::generate<int>(0,10) == 0 && !m_fields->m_shinyAttempt ? random::generate<int>(50,100) : 0;
+        bonusPull = m_fields->m_odds >= MAX_ODDS
+            ? 0
+            : m_fields->m_odds > 1.0 
+            ? random::generate<int>(0,5) 
+            : INT_MAX;
+        m_fields->m_bonusPercent = bonusPull == 0 && !m_fields->m_shinyAttempt ? random::generate<int>(50,100) : 0;
         if (m_fields->m_bonusAchieved) shinyPull /= 4;
         m_fields->m_cooldownProgress = random::generate<int>(1440, 3360);
     } else {
