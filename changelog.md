@@ -1,3 +1,8 @@
+# 1.0.0-beta.6
+- Added option for inline Bonus Roll indicator
+- Added fading animation for bonus rolls
+- Changed bonus roll label to disappear if you pass the percentage
+
 # 1.0.0-beta.5
 - Added option to disable bonus rolls entirely
 - Changed Bonus Rolls to 50-95%

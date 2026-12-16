@@ -27,13 +27,16 @@ float HookedPlayLayer::getHueShiftForLevel() {
     return m_fields->m_generator.generate<float>(90, 270);
 }
 
+
 bool HookedPlayLayer::init(GJGameLevel* level, bool dontCreateObjects) {
     if (level->getUserFlag("shiny-replay"_spr)) {
         m_fields->m_shinyReplay = true;
         level->setUserFlag("shiny-replay"_spr, false);
     }
 
+    
     if (!PlayLayer::init(level, dontCreateObjects)) return false;
+    m_fields->m_inlineBonus = Mod::get()->getSettingValue<std::string>("bonus-style") == "/x%";
 
     // ShinySaveManager::get()->updateShinyCompletions(level);
     // ShinySaveManager::get()->removeShiny(fmt::to_string(level->m_levelID.value()));
@@ -89,8 +92,15 @@ bool HookedPlayLayer::init(GJGameLevel* level, bool dontCreateObjects) {
     this->addChild(m_fields->m_oddsLabel);
     this->addChild(m_fields->m_bonusLabel);
 
-    m_fields->m_bonusLabel->setPosition(getContentWidth() / 2, getContentHeight()-20);
-    m_fields->m_bonusLabel->setScale(0.4f);
+    if (m_fields->m_inlineBonus) {
+        m_fields->m_bonusLabel->setScale(0.6f);
+        m_fields->m_bonusLabel->setAnchorPoint({0.f,0.5});
+    } else {        
+        m_fields->m_bonusLabel->setPosition(getContentWidth() / 2, getContentHeight()-20);
+        m_fields->m_bonusLabel->setScale(0.4f);
+    }
+    
+
     m_fields->m_bonusLabel->setZOrder(10);
     m_fields->m_bonusLabel->setVisible(false);
     return true;
@@ -135,7 +145,13 @@ void HookedPlayLayer::resetLevel() {
     m_fields->m_debugShinyLabel->setText(fmt::format("Shiny: {}\n{}\n{} in 8192\n{}s cooldown\n{}° shift", m_fields->m_shinyAttempt, shinyPull, m_fields->m_odds, (float) m_fields->m_cooldownProgress / 480, getHueShiftForLevel()));
     m_fields->m_shinyEffect->setVisible(m_fields->m_shinyAttempt || m_fields->m_shinyReplay);
     m_fields->m_bonusLabel->setVisible(m_fields->m_bonusPercent);
-    m_fields->m_bonusLabel->setText(fmt::format("Bonus roll at {}%", m_fields->m_bonusPercent));
+    m_fields->m_bonusLabel->stopAllActions();
+    m_fields->m_bonusLabel->setColor({255,255,255});
+    m_fields->m_bonusLabel->setOpacity(255);
+    
+    m_fields->m_bonusLabel->setText(m_fields->m_inlineBonus 
+        ? fmt::format("/{}%", m_fields->m_bonusPercent)
+        : fmt::format("Bonus roll at {}%", m_fields->m_bonusPercent));
     m_fields->m_legalAttempt = true;
     m_fields->m_oddsLabel->setText(m_fields->m_odds > 1.f
         ? fmt::format("1 in {:.0f}", 8192 / m_fields->m_odds)
@@ -157,18 +173,16 @@ void HookedPlayLayer::destroyPlayer(PlayerObject* player, GameObject* object) {
     }
     
     if (!m_fields->m_bonusPercent || object == m_anticheatSpike) return;
-    
-    auto bonusFade = CCTintTo::create(0.5, 255,255,255);
-    if (floor(getCurrentPercent()) == m_fields->m_bonusPercent) {
+
+    if (getCurrentPercentInt() == m_fields->m_bonusPercent) {
         m_fields->m_bonusAchieved = true;
         m_fields->m_bonusLabel->setColor({0,255,0});
-        m_fields->m_bonusLabel->runAction(bonusFade);
-        m_fields->m_bonusLabel->setText("Bonus roll get!");
+        m_fields->m_bonusLabel->runAction(CCTintTo::create(0.5, 255,255,255));
+        if (!m_fields->m_inlineBonus) m_fields->m_bonusLabel->setText("Bonus roll get!");
+        m_fields->m_bonusLabel->runAction(CCFadeTo::create(0.5, 0));
         FMODAudioEngine::sharedEngine()->playEffect("gold01.ogg");
     } else {
-        m_fields->m_bonusLabel->setColor({255,0,0});
-        m_fields->m_bonusLabel->runAction(bonusFade);
-        m_fields->m_bonusLabel->setText("Bonus roll lose!");
+        bonusLoseAnim();
     };
 }
 
@@ -176,6 +190,15 @@ void HookedPlayLayer::postUpdate(float dt) {
     PlayLayer::postUpdate(dt);
     if (m_ignoreDamage && m_fields->m_legalAttempt) {
         m_fields->m_legalAttempt = false;
+    }
+
+    if (m_fields->m_inlineBonus && m_fields->m_bonusPercent) {
+        m_fields->m_bonusLabel->setPosition(m_percentageLabel->getPositionX()+m_percentageLabel->getScaledContentWidth() / (m_progressBar->isVisible()?1:2), m_percentageLabel->getPositionY());
+    }
+
+    if (m_fields->m_bonusPercent && m_fields->m_bonusPercent < getCurrentPercentInt()) {
+        m_fields->m_bonusPercent = 0;
+        bonusLoseAnim();
     }
 
     if (m_fields->m_doVeryBrieflyDelayedReset) {
@@ -229,4 +252,11 @@ void HookedPlayLayer::updateColor(ccColor3B& color, float fadeTime, int colorID,
 void HookedPlayLayer::togglePracticeMode(bool practiceMode) {
     m_fields->m_practiceSwitched = true;
     PlayLayer::togglePracticeMode(practiceMode);
+}
+
+void HookedPlayLayer::bonusLoseAnim() {
+    m_fields->m_bonusLabel->setColor({255,0,0});
+    m_fields->m_bonusLabel->runAction(CCTintTo::create(0.5, 255,255,255));
+    m_fields->m_bonusLabel->runAction(CCFadeTo::create(0.5, 0));
+    if (!m_fields->m_inlineBonus) m_fields->m_bonusLabel->setText("Bonus roll lose!");
 }

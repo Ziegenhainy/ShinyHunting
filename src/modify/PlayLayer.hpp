@@ -33,6 +33,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		bool m_levelComplete = false;
 		bool m_doVeryBrieflyDelayedReset = false;
 		bool m_bonusAchieved = false;
+		bool m_inlineBonus = false;
 		int m_previousStartProgress = 0.0;
 		int m_cooldownProgress = 2400;
 		int m_bonusPercent = 0;
@@ -48,5 +49,5 @@ class $modify(HookedPlayLayer, PlayLayer) {
 	void showCompleteText();
 	void updateColor(ccColor3B& color, float fadeTime, int colorID, bool blending, float opacity, ccHSVValue& copyHSV, int colorIDToCopy, bool copyOpacity, EffectGameObject* callerObject, int unk1, int unk2);
 	void togglePracticeMode(bool practiceMode);
-
+	void bonusLoseAnim();
 };

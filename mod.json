@@ -8,7 +8,7 @@
 	},
 	"id": "ziegenhainy.shiny-hunting",
 	"name": "Shiny Hunting",
-	"version": "v1.0.0-beta.5",
+	"version": "v1.0.0-beta.6",
 	"developer": "Ziegenhainy",
 	"description": "Shiny hunt levels, like in pokemon!",
 	"tags": [
@@ -30,12 +30,6 @@
 		]
 	},
 	"settings": {
-		"disable-shiny": {
-			"type": "bool",
-			"name": "Disable Shiny Hunting",
-			"default": false,
-			"description": "Disables Shiny Hunting entirely. You can still replay shinies and view your collected shinies"
-		},
 		"disable-particles": {
 			"type": "bool",
 			"name": "Disable particles",
@@ -66,6 +60,12 @@
 			"default": true,
 			"description": "Shows current shiny odds while playing the level, if a chain is active"
 		},
+		"bonus-style": {
+			"type": "string",
+			"name": "Bonus Roll Display",
+			"default": "Bonus Roll at x%",
+			"one-of": ["Bonus Roll at x%", "/x%"]
+		},
 		"no-bonus": {
 			"type": "bool",
 			"name": "Disable Bonus Rolls",
@@ -77,6 +77,12 @@
 			"name": "Leaderboard Safety",
 			"default": false,
 			"description": "Disables shinies if you haven't beaten the level. Changing a levels visuals is against leaderboard rules, so beating the level for the first time as a shiny is technically banned."
+		},
+		"disable-shiny": {
+			"type": "bool",
+			"name": "Disable Shiny Hunting",
+			"default": false,
+			"description": "Disables Shiny Hunting entirely. You can still replay shinies and view your collected shinies"
 		}
 	}
 }
