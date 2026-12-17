@@ -1,6 +1,10 @@
+# 1.0.0-beta.8
+- Added discord link
+
 # 1.0.0-beta.7
 - Added 10x chain penalty for dying on a shiny attempt
 - Added 2x roll to level completions
+- Added font options for odds label
 - Added categories to mod settings
 - Fixed shiny count on profile counting unrated levels
 - Improved anticheat slightly

@@ -8,9 +8,12 @@
 	},
 	"id": "ziegenhainy.shiny-hunting",
 	"name": "Shiny Hunting",
-	"version": "v1.0.0-beta.7",
+	"version": "v1.0.0-beta.8",
 	"developer": "Ziegenhainy",
 	"description": "Shiny hunt levels, like in pokemon!",
+	"links": {
+		"community": "https://discord.gg/kQ2k7paya5"
+	},
 	"tags": [
 		"gameplay",
 		"offline",
