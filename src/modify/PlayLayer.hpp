@@ -34,9 +34,13 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		bool m_doVeryBrieflyDelayedReset = false;
 		bool m_bonusAchieved = false;
 		bool m_inlineBonus = false;
+		bool m_sessionBan = false;
+		bool m_botDetected = true;
 		int m_previousStartProgress = 0.0;
 		int m_cooldownProgress = 2400;
 		int m_bonusPercent = 0;
+		int m_firstInputs[50] = {0};
+		int m_inputIndex = 0;
 	};
 	
 	float getHueShiftForLevel() ;
@@ -50,4 +54,5 @@ class $modify(HookedPlayLayer, PlayLayer) {
 	void updateColor(ccColor3B& color, float fadeTime, int colorID, bool blending, float opacity, ccHSVValue& copyHSV, int colorIDToCopy, bool copyOpacity, EffectGameObject* callerObject, int unk1, int unk2);
 	void togglePracticeMode(bool practiceMode);
 	void bonusLoseAnim();
+	void registerPress();
 };

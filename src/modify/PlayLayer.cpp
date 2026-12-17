@@ -10,6 +10,7 @@ using namespace geode::prelude;
 void HookedPlayLayer::checkLegalAttempt() {
     m_fields->m_legalAttempt = 
         m_fields->m_legalAttempt
+        && !m_fields->m_sessionBan
         && !Mod::get()->getSettingValue<bool>("disable-shiny")
         && (m_level->m_normalPercent.value() == 100 || !Mod::get()->getSettingValue<bool>("leaderboard-safety"))
         && !m_fields->m_shinyReplay
@@ -84,8 +85,15 @@ bool HookedPlayLayer::init(GJGameLevel* level, bool dontCreateObjects) {
     m_fields->m_oddsLabel->setOpacity(64);
     m_fields->m_oddsLabel->setZOrder(10);
     m_fields->m_oddsLabel->setVisible(Mod::get()->getSettingValue<bool>("show-odds-ingame"));
-
+    auto oddsFontSetting = Mod::get()->getSettingValue<std::string>("odds-font");
     
+    if (oddsFontSetting == "Pusab") {
+        m_fields->m_oddsLabel->setScale(0.4);
+        m_fields->m_oddsLabel->setFont("bigFont.fnt");
+    } else if (oddsFontSetting == "Gold Pusab") {
+        m_fields->m_oddsLabel->setScale(0.5);
+        m_fields->m_oddsLabel->setFont("goldFont.fnt");
+    }
 
     m_fields->m_debugShinyLabel->setVisible(false); // DEBUG INFO
     this->addChild(m_fields->m_debugShinyLabel);
@@ -115,9 +123,11 @@ void HookedPlayLayer::resetLevel() {
     
     checkLegalAttempt();
     m_fields->m_practiceSwitched = false;
+    m_fields->m_inputIndex = 0;
+    m_fields->m_botDetected = true;
 
     m_fields->m_odds = (getOddsPercent() >= 30) && m_fields->m_legalAttempt
-        ? (getOddsPercent() >= 50
+        ? (getOddsPercent() >= 50 && !m_fields->m_shinyAttempt
             ? m_fields->m_odds * (1.3 + (getOddsPercent()-50) / 50 * 0.7)
             : m_fields->m_odds /= 10)
         : 1.0;
@@ -135,6 +145,7 @@ void HookedPlayLayer::resetLevel() {
             ? random::generate<int>(0,5) 
             : INT_MAX;
         if (m_fields->m_bonusAchieved) shinyPull /= 4;
+        if (m_fields->m_levelComplete) shinyPull /= 2;
         m_fields->m_cooldownProgress = random::generate<int>(1440, 3360);
     }
 
@@ -168,7 +179,8 @@ void HookedPlayLayer::destroyPlayer(PlayerObject* player, GameObject* object) {
         && m_anticheatSpike != object 
         && !m_levelEndAnimationStarted 
         && m_fields->m_legalAttempt) {
-        m_fields->m_legalAttempt = false; 
+        m_fields->m_sessionBan = true;
+        checkLegalAttempt(); 
         return;
     }
     
@@ -259,4 +271,18 @@ void HookedPlayLayer::bonusLoseAnim() {
     m_fields->m_bonusLabel->runAction(CCTintTo::create(0.5, 255,255,255));
     m_fields->m_bonusLabel->runAction(CCFadeTo::create(0.5, 0));
     if (!m_fields->m_inlineBonus) m_fields->m_bonusLabel->setText("Bonus roll lose!");
+}
+
+void HookedPlayLayer::registerPress() {
+    if (m_fields->m_inputIndex >= 50) return;
+
+    if (m_fields->m_botDetected && m_fields->m_firstInputs[m_fields->m_inputIndex] != m_gameState.m_currentProgress) m_fields->m_botDetected = false;
+
+    m_fields->m_firstInputs[m_fields->m_inputIndex] = m_gameState.m_currentProgress;
+
+    // log::debug("Input: {} @{}", m_fields->m_inputIndex, m_gameState.m_currentProgress);
+
+    m_fields->m_inputIndex++;
+
+    if (m_fields->m_inputIndex >= 50 && m_fields->m_botDetected) m_fields->m_sessionBan = true;
 }

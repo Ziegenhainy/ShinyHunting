@@ -36,6 +36,16 @@ class $modify(HookedProfilePage, ProfilePage) {
 		ShinyLevelBreakdown::create(shinyCounts, mainLevels)->show();
 	}
 
+	int getRatedShinyCount() {
+		int count = 0;
+
+		for (auto &[id, shinyData] : ShinySaveManager::get()->shinyCompletions) {
+			if (shinyData.stars) count++;
+		}
+
+		return count;
+	}
+
 	void loadPageFromUserInfo(GJUserScore* score) {
 		ProfilePage::loadPageFromUserInfo(score);
 
@@ -45,7 +55,7 @@ class $modify(HookedProfilePage, ProfilePage) {
 		
 		auto ShinyCountContainer = CCNode::create();
 
-		auto shinyCount = Label::create(fmt::to_string(ShinySaveManager::get()->shinyCompletions.size()), "bigFont.fnt");
+		auto shinyCount = Label::create(fmt::to_string(getRatedShinyCount()), "bigFont.fnt");
 		auto shinyIcon = CCSprite::createWithSpriteFrameName("shiny_count_icon.png"_spr);
 		
 		

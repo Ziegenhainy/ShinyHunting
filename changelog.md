@@ -1,3 +1,10 @@
+# 1.0.0-beta.7
+- Added 10x chain penalty for dying on a shiny attempt
+- Added 2x roll to level completions
+- Added categories to mod settings
+- Fixed shiny count on profile counting unrated levels
+- Improved anticheat slightly
+
 # 1.0.0-beta.6
 - Added option for inline Bonus Roll indicator
 - Added fading animation for bonus rolls

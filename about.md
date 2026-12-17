@@ -5,6 +5,7 @@ Well then this mod is not for you! Welcome to <cc>Shiny Hunting!</c>
 Every level in the game \(Even unrated ones!\) can now be shiny-hunted!
 
 Every Attempt, there is a 1 in 8192 chanced to get a <cc>Shiny</c> attempt, where the level will be hue-shifted, and sparkle with a faint gold tint. If you beat the level on that attempt, you collect the shiny! If you don't too bad lol.  
+If you beat the level, you get a roll with 2x odds!  
 Oh and don't try spamming refresh, there is a roughly 5 second cooldown for shiny attempts, so you actually have to play the level to get a shiny.
 
 But its not completely unfair! because there is also...  
@@ -13,8 +14,8 @@ If you get 50% or more on a level, your odds to get the shiny increase by 30%.
 If you beat the level, your odds increase by 100%!  
 If you get somewhere in between those two, you will get a proportional boost to your odds.  
 Your odds are capped at 1 in 16, after that your odds don't increase anymore.  
-**BUT** if you die before 50%, your odds go down by a factor of 10  
-if you ever die before 30%, your chain <cx>breaks</c>, and your odds reset to 1 in 8192!    
+**BUT** if you die before 50%, or on a shiny attempt, your odds go down by a factor of 10  
+if you ever die before 30%, your chain <cx>breaks</c>, and your odds reset to 1 in 8192!  
 You can check your *current chain odds* by pausing the game, to see if you broke it yet  
 
 ## BONUS ROLLS!  

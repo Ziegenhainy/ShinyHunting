@@ -19,6 +19,8 @@ class $modify(HookedPauseLayer, PauseLayer) {
 			? fmt::format("1 in {:.0f} Shiny Odds", 8192 / playLayer->m_fields->m_odds)
 			: playLayer->m_fields->m_shinyReplay
 			? "1 in 1 Shiny Odds lol"
+            : playLayer->m_fields->m_sessionBan
+            ? "Shiny Disabled"
             : "Shinies Disabled",
 			"chatFont.fnt");
         
