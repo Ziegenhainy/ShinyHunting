@@ -1,6 +1,6 @@
 # 1.0.0-beta.9
 - Added full support for The Challenge (replay and particles etc.)
-- Added *something* the the shiny breakdown
+- Added *something* to the shiny breakdown
 - Added version number on the endscreen
 - Fixed shiny search total level count being off-by-one if you beat the challenge
 
