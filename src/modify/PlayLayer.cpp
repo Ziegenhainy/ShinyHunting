@@ -79,7 +79,7 @@ bool HookedPlayLayer::init(GJGameLevel* level, bool dontCreateObjects) {
         m_fields->m_oddsLabel->setPositionY(getContentHeight());
         anchorY = 1.f;
     }
-
+    
     m_fields->m_oddsLabel->setAnchorPoint({anchorX, anchorY});
     m_fields->m_oddsLabel->setScale(0.75);
     m_fields->m_oddsLabel->setOpacity(64);

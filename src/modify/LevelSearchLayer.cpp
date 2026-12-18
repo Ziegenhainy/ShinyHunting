@@ -37,7 +37,7 @@ class $modify(HookedLevelSearchLayer, LevelSearchLayer) {
 		std::vector<std::pair<int, std::string>> shiniesList;
 		
 		for (auto & [id, shinyData] : ShinySaveManager::get()->shinyCompletions) {
-			if (id.length() < 3) continue;
+			if (shinyData.difficulty) continue; // difficulty is only used for main levels
 			shiniesList.push_back(std::pair<int, std::string>(shinyData.likes, id));
 			log::debug("{}", shinyData.likes);
 		}

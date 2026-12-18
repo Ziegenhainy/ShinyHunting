@@ -16,8 +16,10 @@ class $modify(HookedProfilePage, ProfilePage) {
 	void onShinyBreakdownBtnPressed() {
 		int shinyCounts[11] = {0};
 		int mainLevels = 0;
+		bool challenge = false;
 		for (auto &[id, shinyData] : ShinySaveManager::get()->shinyCompletions) {
 			if (shinyData.difficulty) {
+				if (id == "3001") challenge = true;
 				mainLevels++;
 				if (shinyData.difficulty == (int) GJDifficulty::Demon) shinyCounts[8]++;
 				else shinyCounts[shinyData.difficulty-1]++;
@@ -33,7 +35,7 @@ class $modify(HookedProfilePage, ProfilePage) {
 				else shinyCounts[shinyData.demon_diff+4]++;
 			}
 		}
-		ShinyLevelBreakdown::create(shinyCounts, mainLevels)->show();
+		ShinyLevelBreakdown::create(shinyCounts, mainLevels, challenge)->show();
 	}
 
 	int getRatedShinyCount() {

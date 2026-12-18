@@ -15,6 +15,7 @@ class $modify(HookedEndLevelLayer, EndLevelLayer) {
 
 	void customSetup() {
 		EndLevelLayer::customSetup();
+		
 		auto playLayer = modify_cast<HookedPlayLayer*>(m_playLayer);
         if (playLayer->m_fields->m_shinyReplay) {
             makeShinyBorder();
@@ -54,6 +55,14 @@ class $modify(HookedEndLevelLayer, EndLevelLayer) {
 			autoHuntBtn->setPosition(0.f, buttonMenu->getChildByID("retry-button")->getPositionY());
 			return;
 		}
+		
+		auto shinyVer = Label::create(Mod::get()->getVersion().toNonVString(), "chatFont.fnt");
+		shinyVer->setAnchorPoint({0, 0});
+		shinyVer->setColor({255,255,0});
+		shinyVer->setPosition(3,6);
+		shinyVer->setScale(0.5);
+		shinyVer->setOpacity(64);
+		m_mainLayer->getChildByID("background")->addChild(shinyVer);
 
 		static_cast<CCSprite*>(m_mainLayer->getChildByID("level-complete-text"))->initWithSpriteFrameName("shiny_collected.png"_spr);
         makeShinyBorder();
