@@ -6,10 +6,39 @@ using namespace geode::prelude;
 #include <Geode/modify/PauseLayer.hpp>
 #include <string>
 class $modify(HookedPauseLayer, PauseLayer) {
+    struct Fields {
+        CCMenuItemSpriteExtra* m_leaveAutohuntBtn;
+    };
+
+    void onLeaveAutoHuntBtnPressed() {
+        m_fields->m_leaveAutohuntBtn->setVisible(false);
+    }
+
 	void customSetup() {
 		PauseLayer::customSetup();
 		auto playLayer = static_cast<HookedPlayLayer*>(PlayLayer::get());
 		playLayer->checkLegalAttempt();
+
+        if (playLayer->m_fields->m_autohunt) {
+            auto autoHuntSprite = CircleButtonSprite::createWithSpriteFrameName(
+				"shiny_autohunt_leave.png"_spr,
+				1.f,
+				CircleBaseColor::Green,
+				CircleBaseSize::Tiny
+			);
+
+			CCMenuItemSpriteExtra* leaveAutoHuntBtn = CCMenuItemExt::createSpriteExtra(
+				autoHuntSprite, 
+				[this, playLayer, leaveAutoHuntBtn](CCMenuItemSpriteExtra*){
+					playLayer->m_fields->m_autohunt = false;
+                    onLeaveAutoHuntBtnPressed();
+				}
+			);
+            m_fields->m_leaveAutohuntBtn = leaveAutoHuntBtn;
+            auto menu = m_mainLayer->getChildByID("right-button-menu");
+            menu->addChild(leaveAutoHuntBtn);
+            menu->updateLayout();
+        }
 
 		if (!Mod::get()->getSettingValue<bool>("show-odds")) return;
 

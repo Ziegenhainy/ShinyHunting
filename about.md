@@ -30,12 +30,15 @@ You can also search through your shinies to show off your collection, and view y
 Also, any shinies you have can later be replayed too
 
 Inspired by npesta, who made a [google doc](https://docs.google.com/document/d/1CQKV2jSBxbg5Md8Ocjm1k0LHs5cyBAOExJ1lTvrxBZ8/edit?usp=sharing) about this exact idea  
+Feel free to check out the official [GD Shiny Hunting Discord!](https://discord.gg/kQ2k7paya5)  
+You can also support me on my [kofi](https://ko-fi.com/ziegenhainy), but its entirely optional.
+
 
 Right now, this mod is offline-only, but online features are planned!  
 
 ### PLANNED FEATURES
 * Shiny count on online profiles
-* More Visual and Ear candy for shinies  
+* More Visual and Ear candy for shinies
 * Shiny Leaderboard for levels, to see who collected the shiny for that level  
 * Shiny Leaderboard for most difficult shinies collected  
 * Shiny Leaderboard for players with most shinies collected  

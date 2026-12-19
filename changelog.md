@@ -1,3 +1,10 @@
+# 1.0.0-beta.10
+- Added button to leave autohunt on pause menu
+- Added don't fix camera after level complete option
+- Added option to disable autohunt button
+- Added option to disable shiny count
+- Added Kofi link
+
 # 1.0.0-beta.9
 - Added full support for The Challenge (replay and particles etc.)
 - Added *something* to the shiny breakdown

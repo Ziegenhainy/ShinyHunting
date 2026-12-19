@@ -23,7 +23,7 @@ class $modify(HookedEndLevelLayer, EndLevelLayer) {
         }
 
 		if (!playLayer->m_fields->m_shinyAttempt) {
-			if (!playLayer->m_fields->m_legalAttempt) return;
+			if (!playLayer->m_fields->m_legalAttempt || Mod::get()->getSettingValue<bool>("disable-autohunt")) return;
 
 			auto autoHuntSprite = CircleButtonSprite::createWithSpriteFrameName(
 				"shiny_autohunt.png"_spr,

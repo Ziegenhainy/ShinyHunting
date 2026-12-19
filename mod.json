@@ -8,7 +8,7 @@
 	},
 	"id": "ziegenhainy.shiny-hunting",
 	"name": "Shiny Hunting",
-	"version": "v1.0.0-beta.9",
+	"version": "v1.0.0-beta.10",
 	"developer": "Ziegenhainy",
 	"description": "Shiny hunt levels, like in pokemon!",
 	"links": {
@@ -109,6 +109,27 @@
 			"name": "Disable Shiny Hunting",
 			"default": false,
 			"description": "Disables Shiny Hunting entirely. You can still replay shinies and view your collected shinies"
+		},
+		"disable-autohunt": {
+			"type": "bool",
+			"name": "Disable Autohunt button",
+			"default": false,
+			"description": "Disables the button to enable autohunt at the end of a level. Note that Autohunt has to be manually activated anyway, this setting just turns off the button for it"
+		},
+		"disable-shiny-count": {
+			"type": "bool",
+			"name": "Disable Shiny Count on Profiles",
+			"default": false
+		},
+		"misc-settings": {
+			"type": "title",
+			"name": "miscellaneous settings"
+		},
+		"no-fixed-camera-on-reset": {
+			"type": "bool",
+			"name": "Don't fix camera after level complete",
+			"default": true,
+			"description": "When restarting from the level complete screen, the game freezes the camera for a bit like it does when entering the level for the first time. This can be annoying for levels that start with a hard click, so this mod removes that by default."
 		}
 	}
 }

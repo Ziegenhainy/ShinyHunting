@@ -51,7 +51,7 @@ class $modify(HookedProfilePage, ProfilePage) {
 	void loadPageFromUserInfo(GJUserScore* score) {
 		ProfilePage::loadPageFromUserInfo(score);
 
-		if (!m_ownProfile || m_fields->m_shinyStatsAdded) return;
+		if (!m_ownProfile || m_fields->m_shinyStatsAdded || Mod::get()->getSettingValue<bool>("disable-shiny-count")) return;
 
 		auto statsMenu = m_mainLayer->getChildByID("stats-menu");
 		

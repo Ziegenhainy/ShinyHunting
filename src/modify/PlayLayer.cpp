@@ -120,8 +120,10 @@ float HookedPlayLayer::getOddsPercent() {
 
 void HookedPlayLayer::resetLevel() {
     log::debug("resetting with %% of {}", getOddsPercent());
-    
     checkLegalAttempt();
+    if (m_fields->m_levelComplete && Mod::get()->getSettingValue<bool>("no-fixed-camera-on-reset") && m_fields->m_legalAttempt) {
+        m_freezeStartCamera = false;
+    }
     m_fields->m_practiceSwitched = false;
     m_fields->m_inputIndex = 0;
     m_fields->m_botDetected = true;
@@ -217,6 +219,8 @@ void HookedPlayLayer::postUpdate(float dt) {
         resetLevel();
         m_fields->m_doVeryBrieflyDelayedReset = false;
     }
+
+    
 }
 
 void HookedPlayLayer::levelComplete() {
