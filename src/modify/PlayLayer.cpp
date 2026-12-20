@@ -31,7 +31,6 @@ float HookedPlayLayer::getHueShiftForLevel() {
 
 
 bool HookedPlayLayer::init(GJGameLevel* level, bool dontCreateObjects) {
-    setupListeners();
     if (level->getUserFlag("shiny-replay"_spr)) {
         m_fields->m_shinyReplay = true;
         level->setUserFlag("shiny-replay"_spr, false);
@@ -118,15 +117,6 @@ bool HookedPlayLayer::init(GJGameLevel* level, bool dontCreateObjects) {
 
 float HookedPlayLayer::getOddsPercent() {
     return m_fields->m_levelComplete ? 100.f : PlayLayer::getCurrentPercent();
-}
-
-void HookedPlayLayer::setupListeners() {
-    m_fields->m_keyboardListener = KeyboardInputEvent().listen([this](KeyboardInputData a){
-        if (a.action != KeyboardInputData::Action::Repeat) {
-            m_fields->m_realInputLastFrame = 3;
-        }
-        return ListenerResult::Propagate;
-    });
 }
 
 void HookedPlayLayer::resetLevel() {
@@ -225,14 +215,6 @@ void HookedPlayLayer::postUpdate(float dt) {
         m_fields->m_oddsLabel->runAction(CCFadeTo::create(1.0, 0));
         m_fields->m_doingFadeOdds = true;
     }
-
-    
-    if (m_fields->m_expectingRealInput) {
-        if (!--m_fields->m_expectingRealInput && !m_fields->m_realInputLastFrame) m_fields->m_sessionBan = true;
-    } else {
-        if (m_fields->m_realInputLastFrame) m_fields->m_realInputLastFrame--;
-    }
-
     
     if (m_ignoreDamage && m_fields->m_legalAttempt) {
         m_fields->m_legalAttempt = false;
@@ -310,9 +292,6 @@ void HookedPlayLayer::bonusLoseAnim() {
 }
 
 void HookedPlayLayer::registerPress() {
-    log::debug("Input registered!");
-    if (!m_fields->m_realInputLastFrame && m_gameState.m_currentProgress >= 10) m_fields->m_expectingRealInput = 5;
-
     if (m_fields->m_inputIndex >= 50) return;
 
     if (m_fields->m_botDetected && m_fields->m_firstInputs[m_fields->m_inputIndex] != m_gameState.m_currentProgress) m_fields->m_botDetected = false;
