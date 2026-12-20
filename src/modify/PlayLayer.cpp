@@ -123,7 +123,8 @@ float HookedPlayLayer::getOddsPercent() {
 void HookedPlayLayer::setupListeners() {
     m_fields->m_keyboardListener = KeyboardInputEvent().listen([this](KeyboardInputData a){
         if (a.action != KeyboardInputData::Action::Repeat) {
-            m_fields->m_realInputLastFrame = true;
+            log::debug("meow");
+            m_fields->m_realInputLastFrame = 2;
         }
         return ListenerResult::Propagate;
     });
@@ -226,12 +227,14 @@ void HookedPlayLayer::postUpdate(float dt) {
         m_fields->m_doingFadeOdds = true;
     }
 
+    
     if (m_fields->m_expectingRealInput) {
         if (!--m_fields->m_expectingRealInput && !m_fields->m_realInputLastFrame) m_fields->m_sessionBan = true;
     } else {
-        m_fields->m_realInputLastFrame = false;
+        if (m_fields->m_realInputLastFrame) m_fields->m_realInputLastFrame--;
     }
 
+    
     if (m_ignoreDamage && m_fields->m_legalAttempt) {
         m_fields->m_legalAttempt = false;
     }
@@ -308,6 +311,7 @@ void HookedPlayLayer::bonusLoseAnim() {
 }
 
 void HookedPlayLayer::registerPress() {
+    log::debug("Input registered!");
     if (!m_fields->m_realInputLastFrame && m_gameState.m_currentProgress >= 10) m_fields->m_expectingRealInput = 4;
 
     if (m_fields->m_inputIndex >= 50) return;

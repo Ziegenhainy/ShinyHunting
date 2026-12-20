@@ -1,3 +1,6 @@
+# 1.0.0-beta.12
+- *Fix bug*
+
 # 1.0.0-beta.11
 - Added option to fade odds label
 - Added color indication for max odds

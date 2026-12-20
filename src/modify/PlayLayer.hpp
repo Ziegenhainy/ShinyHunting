@@ -27,7 +27,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		Label* m_bonusLabel = Label::create("4x roll at 69%", "goldFont.fnt");
 		ListenerHandle m_keyboardListener;
 		float m_odds = 1.f;
-		bool m_realInputLastFrame = false;
+		int m_realInputLastFrame = 0;
 		int m_expectingRealInput = 0;
 		bool m_shinyAttempt = false;
 		bool m_legalAttempt = false;
