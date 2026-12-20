@@ -1,4 +1,5 @@
 #include "PlayLayer.hpp"
+#include "Geode/cocos/actions/CCActionInterval.h"
 #include "Geode/utils/ColorCode.hpp"
 #include "../classes/shinySaveManager.hpp"
 #include <climits>
@@ -30,6 +31,7 @@ float HookedPlayLayer::getHueShiftForLevel() {
 
 
 bool HookedPlayLayer::init(GJGameLevel* level, bool dontCreateObjects) {
+    setupListeners();
     if (level->getUserFlag("shiny-replay"_spr)) {
         m_fields->m_shinyReplay = true;
         level->setUserFlag("shiny-replay"_spr, false);
@@ -118,6 +120,26 @@ float HookedPlayLayer::getOddsPercent() {
     return m_fields->m_levelComplete ? 100.f : PlayLayer::getCurrentPercent();
 }
 
+void HookedPlayLayer::setupListeners() {
+    m_fields->m_keyboardListener = KeyboardInputEvent().listen([this](KeyboardInputData a){
+        if (a.action != KeyboardInputData::Action::Repeat) {
+            log::debug("meow");
+            m_fields->m_realInputLastFrame = true;
+        }
+        return ListenerResult::Propagate;
+    });
+
+    m_fields->m_mouseListener = MouseInputEvent().listen([this](MouseInputData a) {
+        log::debug("mmrroow");
+        m_fields->m_realInputLastFrame = true;
+        return ListenerResult::Propagate;
+    });
+    
+
+    // listener.leak();
+    // listener2.leak();
+}
+
 void HookedPlayLayer::resetLevel() {
     log::debug("resetting with %% of {}", getOddsPercent());
     checkLegalAttempt();
@@ -167,8 +189,16 @@ void HookedPlayLayer::resetLevel() {
         : fmt::format("Bonus roll at {}%", m_fields->m_bonusPercent));
     m_fields->m_legalAttempt = true;
     m_fields->m_oddsLabel->setText(m_fields->m_odds > 1.f
-        ? fmt::format("1 in {:.0f}", 8192 / m_fields->m_odds)
+        ? fmt::format("1 in {:.0f}", ceil(8192 / m_fields->m_odds))
         : "");
+    if (m_fields->m_odds == HookedPlayLayer::MAX_ODDS) {
+        m_fields->m_oddsLabel->setColor({ 255, 255, 0 });
+    } else {
+        m_fields->m_oddsLabel->setColor({ 255, 255, 255});
+    }
+    m_fields->m_oddsLabel->stopAllActions();
+    m_fields->m_oddsLabel->setOpacity(64);
+    m_fields->m_doingFadeOdds = false;
 
     PlayLayer::resetLevel();
     m_fields->m_levelComplete = false;
@@ -202,6 +232,17 @@ void HookedPlayLayer::destroyPlayer(PlayerObject* player, GameObject* object) {
 
 void HookedPlayLayer::postUpdate(float dt) {
     PlayLayer::postUpdate(dt);
+    if (Mod::get()->getSettingValue<bool>("odds-fade") && m_gameState.m_currentProgress >= 2400 && !m_fields->m_doingFadeOdds) {
+        m_fields->m_oddsLabel->runAction(CCFadeTo::create(1.0, 0));
+        m_fields->m_doingFadeOdds = true;
+    }
+
+    if (m_fields->m_expectingRealInput) {
+        if (!--m_fields->m_expectingRealInput && !m_fields->m_realInputLastFrame) m_fields->m_sessionBan = true;
+    } else {
+        m_fields->m_realInputLastFrame = false;
+    }
+
     if (m_ignoreDamage && m_fields->m_legalAttempt) {
         m_fields->m_legalAttempt = false;
     }
@@ -278,6 +319,9 @@ void HookedPlayLayer::bonusLoseAnim() {
 }
 
 void HookedPlayLayer::registerPress() {
+    log::debug("press Registered!");
+    if (!m_fields->m_realInputLastFrame && m_gameState.m_currentProgress >= 10) m_fields->m_expectingRealInput = 4;
+
     if (m_fields->m_inputIndex >= 50) return;
 
     if (m_fields->m_botDetected && m_fields->m_firstInputs[m_fields->m_inputIndex] != m_gameState.m_currentProgress) m_fields->m_botDetected = false;

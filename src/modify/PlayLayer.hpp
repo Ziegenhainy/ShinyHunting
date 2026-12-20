@@ -6,6 +6,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/loader/Priority.hpp>
 #include <Geode/ui/Label.hpp>
+#include "Geode/loader/Event.hpp"
 #include "ccTypes.h"
 
 using namespace geode::prelude;
@@ -24,7 +25,11 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		Label* m_debugShinyLabel = Label::create("Hello!", "chatFont.fnt");
 		Label* m_oddsLabel = Label::create("1 in 8192", "chatFont.fnt");
 		Label* m_bonusLabel = Label::create("4x roll at 69%", "goldFont.fnt");
+		ListenerHandle m_mouseListener;
+		ListenerHandle m_keyboardListener;
 		float m_odds = 1.f;
+		bool m_realInputLastFrame = false;
+		int m_expectingRealInput = 0;
 		bool m_shinyAttempt = false;
 		bool m_legalAttempt = false;
 		bool m_practiceSwitched = false;
@@ -36,6 +41,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		bool m_inlineBonus = false;
 		bool m_sessionBan = false;
 		bool m_botDetected = true;
+		bool m_doingFadeOdds = false;
 		int m_previousStartProgress = 0.0;
 		int m_cooldownProgress = 2400;
 		int m_bonusPercent = 0;
@@ -43,9 +49,10 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		int m_inputIndex = 0;
 	};
 	
-	float getHueShiftForLevel() ;
+	float getHueShiftForLevel();
 	bool init(GJGameLevel* level, bool dontCreateObjects);
 	float getOddsPercent();
+	void setupListeners();
 	void resetLevel();
 	void destroyPlayer(PlayerObject* player, GameObject* object);
 	void postUpdate(float dt);

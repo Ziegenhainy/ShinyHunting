@@ -8,7 +8,7 @@
 	},
 	"id": "ziegenhainy.shiny-hunting",
 	"name": "Shiny Hunting",
-	"version": "v1.0.0-beta.10",
+	"version": "v1.0.0-beta.11",
 	"developer": "Ziegenhainy",
 	"description": "Shiny hunt levels, like in pokemon!",
 	"links": {
@@ -71,6 +71,12 @@
 			"default": "Pusab",
 			"one-of": ["Small Font", "Gold Pusab", "Pusab"],
 			"description": "The font to use for ingame shiny odds. Does not affect the pause menu."
+		},
+		"odds-fade": {
+			"type": "bool",
+			"name": "Fade out odds",
+			"default": false,
+			"description": "Fades out the ingame odds label after 5 seconds"
 		},
 		"odds-position": {
 			"type": "string",

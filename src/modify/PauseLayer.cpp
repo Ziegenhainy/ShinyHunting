@@ -45,14 +45,17 @@ class $modify(HookedPauseLayer, PauseLayer) {
         auto oddsPosition = Mod::get()->getSettingValue<std::string>("odds-position");
 
 		Label* shinyOdds = Label::create(playLayer->m_fields->m_legalAttempt 
-			? fmt::format("1 in {:.0f} Shiny Odds", 8192 / playLayer->m_fields->m_odds)
+			? fmt::format("1 in {:.0f} Shiny Odds", ceil(8192 / playLayer->m_fields->m_odds))
 			: playLayer->m_fields->m_shinyReplay
 			? "1 in 1 Shiny Odds lol"
             : playLayer->m_fields->m_sessionBan
             ? "Shiny Disabled"
             : "Shinies Disabled",
 			"chatFont.fnt");
-        
+        if (playLayer->m_fields->m_odds == HookedPlayLayer::MAX_ODDS) {
+            shinyOdds->setColor({ 255, 255, 0 });
+        }
+
         auto background = m_mainLayer->getChildByID("background");
         shinyOdds->setPosition(20, 0);
         auto anchorX = 0.f;

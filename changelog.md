@@ -1,3 +1,9 @@
+# 1.0.0-beta.11
+- Added option to fade odds label
+- Added color indication for max odds
+- Changed odds display to ceil instead of round, meaning that 1 in 16 displayed odds are always max
+- Improved Anticheat slightly
+
 # 1.0.0-beta.10
 - Added button to leave autohunt on pause menu
 - Added don't fix camera after level complete option
