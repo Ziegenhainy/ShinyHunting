@@ -311,7 +311,7 @@ void HookedPlayLayer::bonusLoseAnim() {
 
 void HookedPlayLayer::registerPress() {
     log::debug("Input registered!");
-    if (!m_fields->m_realInputLastFrame && m_gameState.m_currentProgress >= 10) m_fields->m_expectingRealInput = 4;
+    if (!m_fields->m_realInputLastFrame && m_gameState.m_currentProgress >= 10) m_fields->m_expectingRealInput = 5;
 
     if (m_fields->m_inputIndex >= 50) return;
 
