@@ -25,7 +25,6 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		Label* m_debugShinyLabel = Label::create("Hello!", "chatFont.fnt");
 		Label* m_oddsLabel = Label::create("1 in 8192", "chatFont.fnt");
 		Label* m_bonusLabel = Label::create("4x roll at 69%", "goldFont.fnt");
-		ListenerHandle m_mouseListener;
 		ListenerHandle m_keyboardListener;
 		float m_odds = 1.f;
 		bool m_realInputLastFrame = false;
