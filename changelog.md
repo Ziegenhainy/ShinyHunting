@@ -1,3 +1,6 @@
+# 1.0.0-beta.13
+- *small changes*
+
 # 1.0.0-beta.12
 - *Fix bug*
 
