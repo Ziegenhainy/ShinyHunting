@@ -123,7 +123,7 @@ float HookedPlayLayer::getOddsPercent() {
 void HookedPlayLayer::setupListeners() {
     m_fields->m_keyboardListener = KeyboardInputEvent().listen([this](KeyboardInputData a){
         if (a.action != KeyboardInputData::Action::Repeat) {
-            m_fields->m_realInputLastFrame = 2;
+            m_fields->m_realInputLastFrame = 3;
         }
         return ListenerResult::Propagate;
     });

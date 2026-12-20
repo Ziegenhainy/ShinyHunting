@@ -9,7 +9,7 @@ class $modify(HookedUILayer, UILayer) {
         if (!UILayer::ccTouchBegan(touch, event)) return false;
         auto playLayer = modify_cast<HookedPlayLayer*>(PlayLayer::get());
         if (playLayer) {
-            playLayer->m_fields->m_realInputLastFrame = 2;
+            playLayer->m_fields->m_realInputLastFrame = 3;
         }
 
         return true;
@@ -20,7 +20,7 @@ class $modify(HookedUILayer, UILayer) {
         auto playLayer = modify_cast<HookedPlayLayer*>(PlayLayer::get());
 
         if (playLayer) {
-            playLayer->m_fields->m_realInputLastFrame = 2;
+            playLayer->m_fields->m_realInputLastFrame = 3;
         }
     }
 };
