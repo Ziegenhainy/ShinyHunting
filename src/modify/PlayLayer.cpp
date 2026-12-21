@@ -5,6 +5,7 @@
 #include <climits>
 #include <fmt/format.h>
 
+
 using namespace geode::prelude;
 
 
@@ -117,6 +118,11 @@ bool HookedPlayLayer::init(GJGameLevel* level, bool dontCreateObjects) {
 
 float HookedPlayLayer::getOddsPercent() {
     return m_fields->m_levelComplete ? 100.f : PlayLayer::getCurrentPercent();
+}
+
+void HookedPlayLayer::playEndAnimationToPos(CCPoint position) {
+    if (m_gameState.m_currentProgress < 10) m_fields->m_sessionBan = true;
+    PlayLayer::playEndAnimationToPos(position);
 }
 
 void HookedPlayLayer::resetLevel() {
@@ -297,8 +303,6 @@ void HookedPlayLayer::registerPress() {
     if (m_fields->m_botDetected && m_fields->m_firstInputs[m_fields->m_inputIndex] != m_gameState.m_currentProgress) m_fields->m_botDetected = false;
 
     m_fields->m_firstInputs[m_fields->m_inputIndex] = m_gameState.m_currentProgress;
-
-    // log::debug("Input: {} @{}", m_fields->m_inputIndex, m_gameState.m_currentProgress);
 
     m_fields->m_inputIndex++;
 

@@ -48,6 +48,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 	bool init(GJGameLevel* level, bool dontCreateObjects);
 	float getOddsPercent();
 	void resetLevel();
+	void playEndAnimationToPos(CCPoint position);
 	void destroyPlayer(PlayerObject* player, GameObject* object);
 	void postUpdate(float dt);
 	void levelComplete();

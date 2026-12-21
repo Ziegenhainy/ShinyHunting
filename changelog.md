@@ -1,3 +1,6 @@
+# 1.0.0-beta.16
+- Improved anticheat slightly
+
 # 1.0.0-beta.15
 - Revert Anticheat improvements
 
