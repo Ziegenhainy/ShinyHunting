@@ -37,6 +37,7 @@ class $modify(HookedPlayLayer, PlayLayer) {
 		bool m_sessionBan = false;
 		bool m_botDetected = true;
 		bool m_doingFadeOdds = false;
+		int m_bonusMult = 1;
 		int m_previousStartProgress = 0.0;
 		int m_cooldownProgress = 2400;
 		int m_bonusPercent = 0;

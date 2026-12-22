@@ -1,3 +1,7 @@
+# 1.0.0-beta.17
+- Added Bonus indication on odds display
+- Cleaned up easy-insane demons (credit to nadire)
+
 # 1.0.0-beta.16
 - Improved anticheat slightly
 

@@ -29,9 +29,10 @@ You might've seen some of the difficulties from the mod icon, but there are a to
 You can also search through your shinies to show off your collection, and view your total amount of shinies on your profile!  
 Also, any shinies you have can later be replayed too
 
-Inspired by npesta, who made a [google doc](https://docs.google.com/document/d/1CQKV2jSBxbg5Md8Ocjm1k0LHs5cyBAOExJ1lTvrxBZ8/edit?usp=sharing) about this exact idea  
-Feel free to check out the official [GD Shiny Hunting Discord!](https://discord.gg/kQ2k7paya5)  
 You can also support me on my [kofi](https://ko-fi.com/ziegenhainy), but its entirely optional.
+Inspired by npesta, who made a [google doc](https://docs.google.com/document/d/1CQKV2jSBxbg5Md8Ocjm1k0LHs5cyBAOExJ1lTvrxBZ8/edit?usp=sharing) about this exact idea  
+Credit to nadire for easy-insane shiny difficulty faces
+Feel free to check out the official [GD Shiny Hunting Discord!](https://discord.gg/kQ2k7paya5)  
 
 
 Right now, this mod is offline-only, but online features are planned!  

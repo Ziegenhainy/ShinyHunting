@@ -146,6 +146,9 @@ void HookedPlayLayer::resetLevel() {
     
     float shinyPull = INFINITY;
     int bonusPull = INT_MAX;
+    m_fields->m_bonusMult = 1;
+    if (m_fields->m_bonusAchieved) m_fields->m_bonusMult = 4;
+    if (m_fields->m_levelComplete) m_fields->m_bonusMult = 2;
     if (m_gameState.m_currentProgress >= m_fields->m_cooldownProgress && m_fields->m_legalAttempt) {
         shinyPull = random::generate<float>(0.f, 8192.f);
         bonusPull = m_fields->m_odds >= MAX_ODDS
@@ -153,8 +156,7 @@ void HookedPlayLayer::resetLevel() {
             : m_fields->m_odds > 1.0 
             ? random::generate<int>(0,5) 
             : INT_MAX;
-        if (m_fields->m_bonusAchieved) shinyPull /= 4;
-        if (m_fields->m_levelComplete) shinyPull /= 2;
+        shinyPull /= m_fields->m_bonusMult;
         m_fields->m_cooldownProgress = random::generate<int>(1440, 3360);
     }
 
@@ -174,7 +176,7 @@ void HookedPlayLayer::resetLevel() {
         : fmt::format("Bonus roll at {}%", m_fields->m_bonusPercent));
     m_fields->m_legalAttempt = true;
     m_fields->m_oddsLabel->setText(m_fields->m_odds > 1.f
-        ? fmt::format("1 in {:.0f}", ceil(8192 / m_fields->m_odds))
+        ? fmt::format("{} in {:.0f}", m_fields->m_bonusMult, ceil(8192 / m_fields->m_odds))
         : "");
     if (m_fields->m_odds == HookedPlayLayer::MAX_ODDS) {
         m_fields->m_oddsLabel->setColor({ 255, 255, 0 });

@@ -45,7 +45,7 @@ class $modify(HookedPauseLayer, PauseLayer) {
         auto oddsPosition = Mod::get()->getSettingValue<std::string>("odds-position");
 
 		Label* shinyOdds = Label::create(playLayer->m_fields->m_legalAttempt 
-			? fmt::format("1 in {:.0f} Shiny Odds", ceil(8192 / playLayer->m_fields->m_odds))
+			? fmt::format("{} in {:.0f} Shiny Odds", playLayer->m_fields->m_bonusMult, ceil(8192 / playLayer->m_fields->m_odds))
 			: playLayer->m_fields->m_shinyReplay
 			? "1 in 1 Shiny Odds lol"
             : playLayer->m_fields->m_sessionBan
