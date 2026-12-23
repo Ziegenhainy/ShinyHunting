@@ -1,6 +1,12 @@
+# 1.0.0-beta.18
+- Change hue shift from 90°-270° to 45-315°
+- Change bonus display from "Bonus roll at x%" to "Die at x%"
+- Fixed particles not being hue shifted sometimes
+- Minor bugfixes
+
 # 1.0.0-beta.17
 - Added Bonus indication on odds display
-- Cleaned up easy-insane demons (credit to nadire)
+- Cleaned up easy-insane levels (credit to nadire)
 
 # 1.0.0-beta.16
 - Improved anticheat slightly

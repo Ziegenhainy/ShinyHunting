@@ -8,7 +8,7 @@
 	},
 	"id": "ziegenhainy.shiny-hunting",
 	"name": "Shiny Hunting",
-	"version": "v1.0.0-beta.17",
+	"version": "v1.0.0-beta.18",
 	"developer": "Ziegenhainy",
 	"description": "Shiny hunt levels, like in pokemon!",
 	"links": {
@@ -91,8 +91,8 @@
 		"bonus-style": {
 			"type": "string",
 			"name": "Bonus Roll Display",
-			"default": "Bonus Roll at x%",
-			"one-of": ["Bonus Roll at x%", "/x%"]
+			"default": "Die at x%",
+			"one-of": ["Die at x%", "/x%"]
 		},
 		"no-bonus": {
 			"type": "bool",

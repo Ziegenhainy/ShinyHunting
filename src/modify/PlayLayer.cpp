@@ -27,7 +27,7 @@ void HookedPlayLayer::checkLegalAttempt() {
 
 float HookedPlayLayer::getHueShiftForLevel() {
     m_fields->m_generator.seed(m_level->m_levelID);
-    return m_fields->m_generator.generate<float>(90, 270);
+    return m_fields->m_generator.generate<float>(45, 315);
 }
 
 
@@ -147,9 +147,9 @@ void HookedPlayLayer::resetLevel() {
     float shinyPull = INFINITY;
     int bonusPull = INT_MAX;
     m_fields->m_bonusMult = 1;
-    if (m_fields->m_bonusAchieved) m_fields->m_bonusMult = 4;
-    if (m_fields->m_levelComplete) m_fields->m_bonusMult = 2;
     if (m_gameState.m_currentProgress >= m_fields->m_cooldownProgress && m_fields->m_legalAttempt) {
+        if (m_fields->m_bonusAchieved) m_fields->m_bonusMult = 4;
+        if (m_fields->m_levelComplete) m_fields->m_bonusMult = 2;
         shinyPull = random::generate<float>(0.f, 8192.f);
         bonusPull = m_fields->m_odds >= MAX_ODDS
             ? 0
@@ -173,7 +173,7 @@ void HookedPlayLayer::resetLevel() {
     
     m_fields->m_bonusLabel->setText(m_fields->m_inlineBonus 
         ? fmt::format("/{}%", m_fields->m_bonusPercent)
-        : fmt::format("Bonus roll at {}%", m_fields->m_bonusPercent));
+        : fmt::format("Die at {}%", m_fields->m_bonusPercent));
     m_fields->m_legalAttempt = true;
     m_fields->m_oddsLabel->setText(m_fields->m_odds > 1.f
         ? fmt::format("{} in {:.0f}", m_fields->m_bonusMult, ceil(8192 / m_fields->m_odds))
@@ -209,7 +209,7 @@ void HookedPlayLayer::destroyPlayer(PlayerObject* player, GameObject* object) {
         m_fields->m_bonusAchieved = true;
         m_fields->m_bonusLabel->setColor({0,255,0});
         m_fields->m_bonusLabel->runAction(CCTintTo::create(0.5, 255,255,255));
-        if (!m_fields->m_inlineBonus) m_fields->m_bonusLabel->setText("Bonus roll get!");
+        if (!m_fields->m_inlineBonus) m_fields->m_bonusLabel->setText("Bonus get!");
         m_fields->m_bonusLabel->runAction(CCFadeTo::create(0.5, 0));
         FMODAudioEngine::sharedEngine()->playEffect("gold01.ogg");
     } else {
@@ -296,7 +296,7 @@ void HookedPlayLayer::bonusLoseAnim() {
     m_fields->m_bonusLabel->setColor({255,0,0});
     m_fields->m_bonusLabel->runAction(CCTintTo::create(0.5, 255,255,255));
     m_fields->m_bonusLabel->runAction(CCFadeTo::create(0.5, 0));
-    if (!m_fields->m_inlineBonus) m_fields->m_bonusLabel->setText("Bonus roll lose!");
+    if (!m_fields->m_inlineBonus) m_fields->m_bonusLabel->setText("Bonus lose!");
 }
 
 void HookedPlayLayer::registerPress() {
