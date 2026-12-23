@@ -17,6 +17,9 @@ class $modify(HookedParticleGameObject, ParticleGameObject) {
         lol.applyH(playLayer->getHueShiftForLevel());
         lol2.applyH(playLayer->getHueShiftForLevel());
 
+        lol.a = particle->getStartColor().a*255;
+        lol2.a = particle->getEndColor().a*255;
+
         particle->setStartColor(lol);
         particle->setEndColor(lol2);
     }

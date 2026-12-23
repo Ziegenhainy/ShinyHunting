@@ -1,3 +1,6 @@
+# 1.0.0-beta.19
+- Fixed particle opacity being incorrect sometimes for shiny levels
+
 # 1.0.0-beta.18
 - Change hue shift from 90°-270° to 45-315°
 - Change bonus display from "Bonus roll at x%" to "Die at x%"
