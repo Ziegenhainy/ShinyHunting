@@ -8,7 +8,7 @@
 	},
 	"id": "ziegenhainy.shiny-hunting",
 	"name": "Shiny Hunting",
-	"version": "v1.0.0-beta.19",
+	"version": "v1.0.0-beta.20",
 	"developer": "Ziegenhainy",
 	"description": "Shiny hunt levels, like in pokemon!",
 	"links": {
@@ -25,11 +25,14 @@
 	"resources": {
 		"spritesheets": {
 			"ShinySheet": [
-				"resources/*.png"
+				"resources/misc/*.png"
+			],
+			"ShinyDiff": [
+				"resources/difficulties/*.png"
 			]
 		},
 		"files": [
-			"resources/*.ogg"
+			"resources/misc/*.ogg"
 		]
 	},
 	"settings": {

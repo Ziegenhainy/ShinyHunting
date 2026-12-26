@@ -1,3 +1,6 @@
+# 1.0.0-beta.20
+- Split difficulty faces from different sprites for better texture pack support in the future
+
 # 1.0.0-beta.19
 - Fixed particle opacity being incorrect sometimes for shiny levels
 
