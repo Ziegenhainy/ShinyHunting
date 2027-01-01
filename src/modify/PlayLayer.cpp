@@ -130,6 +130,8 @@ void HookedPlayLayer::resetLevel() {
     checkLegalAttempt();
     if (m_fields->m_levelComplete && Mod::get()->getSettingValue<bool>("no-fixed-camera-on-reset") && m_fields->m_legalAttempt) {
         m_freezeStartCamera = false;
+        m_player1->m_lastFlipTime = 0;
+        m_player2->m_lastFlipTime = 0;
     }
     m_fields->m_practiceSwitched = false;
     m_fields->m_inputIndex = 0;
@@ -301,7 +303,6 @@ void HookedPlayLayer::bonusLoseAnim() {
 
 void HookedPlayLayer::registerPress() {
     if (m_fields->m_inputIndex >= 50) return;
-
     if (m_fields->m_botDetected && m_fields->m_firstInputs[m_fields->m_inputIndex] != m_gameState.m_currentProgress) m_fields->m_botDetected = false;
 
     m_fields->m_firstInputs[m_fields->m_inputIndex] = m_gameState.m_currentProgress;

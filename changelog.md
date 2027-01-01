@@ -1,3 +1,6 @@
+# 1.0.0-beta.21
+- Fixed breakable blocks not working sometimes after restarting from level complete screen (robtop bug, thanks alphalaneous :3)
+
 # 1.0.0-beta.20
 - Split difficulty faces from different sprites for better texture pack support in the future
 
